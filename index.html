@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>樂高齒輪實驗室</title>
+<meta name="claude:search" content="給國小中年級的樂高齒輪與槓桿互動教材。八關：認識零件、數牙齒、轉動方向、多層加速、轉彎、蝸桿吊車、槓桿、自由拼齒輪的實驗台。用拉桿或手指轉動齒輪，正視圖與等角圖呈現積木孔位。黃底積木風格。又稱科技樂高齒輪模擬器、齒輪比教材。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14181f);--ink:light-dark(#14181f,#f2f3f5);--soft:light-dark(#f1f2f4,#222833);--line:light-dark(#c9cdd4,#434b59);
+--yel:light-dark(#ffd21f,#5b4800);--blue:light-dark(#0a56b8,#7db4ff);--red:light-dark(#c8141b,#ff8b8b);--ok:light-dark(#0b7a3b,#6fdc9b);--btn:#0a56b8;
+--bench:light-dark(#fff,#2b3340);--brick:light-dark(#c3c9d1,#6d7786);--brick2:light-dark(#8e97a3,#474f5c);--hole:light-dark(#5b6470,#20262f);--cw:light-dark(#00757c,#5fd6dc);--ccw:light-dark(#b01670,#ff8fd0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.4vw,44px) max(4vw,16px)}.in{max-width:1160px;margin:auto}
+.yel{background:var(--yel)}.soft{background:var(--soft)}
+h1{font-size:clamp(32px,5.6vw,50px);line-height:1.12;margin:0 0 12px;font-weight:800}
+h2{font-size:clamp(26px,3.8vw,36px);line-height:1.25;margin:0 0 6px;font-weight:800}
+h3{font-size:21px;line-height:1.4;margin:0 0 8px;font-weight:800}
+p{margin:0 0 12px;max-width:38em}
+nav{position:sticky;top:0;z-index:5;background:var(--ink);display:flex;overflow-x:auto;padding:0 max(2vw,6px)}
+nav a{flex:none;color:var(--bg);text-decoration:none;padding:12px 11px;font-size:16px;font-weight:500;border-bottom:4px solid transparent}
+nav a[aria-current]{border-color:var(--yel);font-weight:800}
+button{font:inherit;font-size:17px;min-height:46px;border-radius:8px;background:var(--btn);color:#fff;border:2px solid var(--btn);padding:6px 16px;font-weight:500;cursor:pointer;touch-action:manipulation}
+button.alt{background:var(--bench);color:var(--ink);border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+/* 模擬區：平板橫放時圖左、控制右；直放時圖在上 */
+.lab{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(16px,2.4vw,32px);align-items:start;margin-top:12px}
+@media(max-width:860px){.lab{grid-template-columns:minmax(0,1fr)}}
+.bench{background:var(--bench);border-radius:14px;padding:8px;user-select:none;-webkit-user-select:none}
+.bench svg{display:block;width:100%;height:auto;max-height:58vh}
+svg text{fill:var(--ink);font-weight:800;font-family:inherit}
+.drag{cursor:grab;touch-action:none}.drag:active{cursor:grabbing}
+/* 拉桿：握把做成樂高顆粒 */
+.ctl{margin:0 0 14px}.ctl>label{font-weight:800;display:block;line-height:1.4}
+.sw{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:8px;align-items:center}
+.sw button{padding:0;font-size:24px;line-height:1;font-weight:800;background:var(--bench);color:var(--ink);border-color:var(--ink)}
+.sl{position:relative;padding:36px 0 22px}
+.sl output{position:absolute;top:0;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:800;font-size:16px;border-radius:8px;padding:1px 10px;white-space:nowrap}
+.sl i{position:absolute;bottom:0;transform:translateX(-50%);font-style:normal;font-size:14px;line-height:20px;font-weight:500;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:40px;margin:0;background:transparent;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:var(--ink)}
+input[type=range]::-moz-range-track{height:14px;border-radius:7px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;margin-top:-12px;border-radius:50%;border:2px solid #7d0b10;background:radial-gradient(circle,#e8464c 0 11px,#a30f16 11.5px 13px,#d3202a 13.5px)}
+input[type=range]::-moz-range-thumb{width:34px;height:34px;border-radius:50%;border:2px solid #7d0b10;background:radial-gradient(circle,#e8464c 0 11px,#a30f16 11.5px 13px,#d3202a 13.5px)}
+.say{background:var(--bench);border-radius:12px;padding:12px 16px;font-weight:500}.say b{font-size:22px}.lab .bench+.say{margin-top:12px}.say p{margin:0}.say .big{font-size:24px;font-weight:800;line-height:1.4}
+.bad{color:var(--red)}.good{color:var(--ok)}
+.guess{margin:0 0 14px}.guess p{margin:0;font-weight:800}.guess .row{margin:8px 0 4px}.guess .m{font-weight:500}
+.make{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(20px,4vw,48px)}
+@media(max-width:760px){.make{grid-template-columns:minmax(0,1fr)}}
+.pl{list-style:none;margin:0;padding:0}.pl li{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;border-top:1px solid var(--line);padding:6px 0}.pl svg{width:72px;height:56px}
+ol.st{margin:0;padding-left:1.4em}ol.st li{padding-bottom:10px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:14px}.steps svg{width:100%;height:auto;aspect-ratio:1.15}.steps p{font-size:16px;margin:4px 0 0;line-height:1.55}
+@media(max-width:560px){.steps{grid-template-columns:minmax(0,1fr)}.steps svg{max-height:210px}}
+.qz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px}
+.qz svg{width:150px;height:130px;display:block}
+.qz .o{display:flex;flex-wrap:wrap;gap:8px}.qz button{background:var(--bg);color:var(--ink);border-color:var(--line)}
+.qz button.y{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--bg))}.qz button.n{opacity:.5;text-decoration:line-through}
+.m{min-height:1.7em;font-weight:500}
+.home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(18px,3vw,40px);align-items:center}
+@media(max-width:860px){.home{grid-template-columns:minmax(0,1fr)}}
+.map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:14px}
+@media(max-width:900px){.map{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.map a{color:inherit;text-decoration:none;background:var(--soft);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column}
+.map a:hover strong{text-decoration:underline}.map svg{width:100%;height:112px}.map strong{font-size:19px;line-height:1.4}.map span{font-size:15px;line-height:1.5}.map em{font-style:normal;font-weight:800;color:var(--ok);font-size:15px;min-height:24px}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px 24px}
+.parts div{border-top:1px solid var(--line);padding:12px 0}.parts svg{width:100%;height:104px}.parts p{font-size:16px;line-height:1.6;margin:0}
+details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;min-height:44px;font-size:19px;font-weight:800}
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--line)}
+.mis{list-style:none;margin:0;padding:0}.mis li{padding:8px 0 8px 40px;position:relative;border-top:1px solid var(--line);line-height:1.5}
+.mis li::before{content:"";position:absolute;left:4px;top:11px;width:22px;height:22px;border-radius:50%;border:3px solid var(--ink)}
+.mis li.d::before{background:var(--ok);border-color:var(--ok);box-shadow:inset 0 0 0 4px var(--bench)}.mis li.d{color:var(--ok);font-weight:800}
+.tool{min-width:60px}.foot{font-size:15px}
+</style>
+</head>
+<body>
+<nav id="nav" aria-label="關卡"></nav>
+
+<main>
+<section id="home">
+ <div class="band yel"><div class="in home">
+  <div><h1>樂高齒輪實驗室</h1>
+   <p>拉動紅色拉桿，或直接用手指轉齒輪。小的轉得快，還是大的轉得快？</p>
+   <div id="hS"></div>
+   <div class="say" id="hT" aria-live="polite"></div></div>
+  <div class="bench"><svg id="hV" viewBox="-250 -128 500 250" role="img" aria-label="40 齒、8 齒、24 齒三顆齒輪咬在一起"></svg></div>
+ </div></div>
+ <div class="band"><div class="in"><h2>一天玩一關</h2>
+  <p>先猜，再拉拉桿找答案，最後用真的樂高做出來。答對每關的問題，就能收集一塊積木。<b id="cnt"></b></p>
+  <div class="map" id="map"></div></div></div>
+ <div class="band soft"><div class="in"><h2>給爸爸媽媽</h2>
+  <details><summary>每天 30 到 60 分鐘怎麼安排</summary>
+   <p>猜 5 分鐘、網頁玩 10 分鐘、用真的樂高做 15 到 30 分鐘、說給你聽 5 分鐘。時間短就只做到網頁，隔天再組裝。猜錯不用更正，讓他轉過一次自己發現。</p>
+   <p>每一關最後都有「說說看」。能用自己的話說出來，比答對題目更重要。</p></details>
+  <details><summary>LEGO 9797 裡有沒有這些零件</summary>
+   <p>下表是 9797-1 的目錄數量。實際散件請先清點，缺的用網頁上的實驗台代替。</p>
+   <div style="overflow-x:auto"><table><thead><tr><th>零件</th><th>目錄數量</th><th>全部關卡最多同時用</th></tr></thead><tbody>
+   <tr><td>8 齒齒輪</td><td>4</td><td>2</td></tr><tr><td>16 齒齒輪</td><td>4</td><td>2</td></tr><tr><td>24 齒齒輪</td><td>4</td><td>2</td></tr><tr><td>40 齒齒輪</td><td>2</td><td>1</td></tr><tr><td>24 齒冠狀齒輪</td><td>2</td><td>1</td></tr><tr><td>蝸桿</td><td>2</td><td>1</td></tr><tr><td>有孔積木 1×16（15 孔）</td><td>4</td><td>4</td></tr></tbody></table></div></details>
+  <details><summary>圖和實物不一樣的地方</summary>
+   <p>網頁用顏色分辨齒輪大小：紅 8、綠 16、藍 24、黃 40。實物大多是灰色，請以牙齒數為準。齒輪上的花紋和孔洞有簡化，但牙齒數、大小比例和孔距照實際規格。組裝步驟還沒有用實物試裝，孔位不合時以實物為準。</p></details>
+  <p class="foot">LEGO 是樂高集團的商標。這份教材是家庭自製，和樂高集團無關。作答紀錄只存在這台平板。</p></div></div>
+</section>
+
+<section id="l1" hidden>
+ <div class="band yel"><div class="in"><h2>第 1 關　認識零件</h2><p>為什麼軸一轉，齒輪會跟著轉，積木卻不動？把它拆開來看。</p>
+  <div class="lab"><div><div class="bench"><svg id="v1" role="img" aria-label="有孔積木、十字軸、齒輪與軸套的等角拆解圖"></svg></div><div class="say" id="t1" aria-live="polite"></div></div>
+   <div><div class="guess" id="g1"></div><div id="s1"></div></div></div></div></div>
+ <div class="band"><div class="in"><h2>零件圖鑑</h2><p>去零件盒找找看，每一種先拿一個排在桌上。</p><div class="parts" id="gal"></div></div></div>
+</section>
+
+<section id="l2" hidden>
+ <div class="band yel"><div class="in"><h2>第 2 關　數牙齒</h2><p>齒輪是一牙推一牙。看白色貼紙，數數看它轉了幾圈。</p>
+  <div class="lab"><div><div class="bench"><svg id="v2" viewBox="-250 -132 500 272" role="img" aria-label="兩顆齒輪裝在有孔積木上"></svg></div><div class="say" id="t2" aria-live="polite"></div></div>
+   <div><div class="guess" id="g2"></div><div id="s2"></div></div></div></div></div>
+</section>
+
+<section id="l3" hidden>
+ <div class="band yel"><div class="in"><h2>第 3 關　誰跟誰同方向</h2><p>把齒輪排成一排。轉第一顆，最後一顆會往哪邊轉？</p>
+  <div class="lab"><div><div class="bench"><svg id="v3" role="img" aria-label="一排齒輪的轉動方向"></svg></div><div class="say" id="t3" aria-live="polite"></div></div>
+   <div><div class="guess" id="g3"></div><div id="s3"></div></div></div></div></div>
+</section>
+
+<section id="l4" hidden>
+ <div class="band yel"><div class="in"><h2>第 4 關　一層一層變超快</h2><p>大齒輪推小齒輪會變快。如果小齒輪的軸上，再裝一顆大齒輪呢？</p>
+  <div class="lab"><div><div class="bench"><svg id="v4" viewBox="-72 -122 456 372" role="img" aria-label="多層齒輪加速的正視圖與俯視圖"></svg></div><div class="say" id="t4" aria-live="polite"></div></div>
+   <div><div class="guess" id="g4"></div><div id="s4"></div><div class="row"><button id="p4"></button></div></div></div></div></div>
+</section>
+
+<section id="l5" hidden>
+ <div class="band yel"><div class="in"><h2>第 5 關　讓轉動轉個彎</h2><p>把手是直著轉的，旋轉木馬卻是平著轉。冠狀齒輪的牙齒朝向側面，可以讓轉動轉一個直角。</p>
+  <div class="lab"><div><div class="bench"><svg id="v5" viewBox="-160 -205 405 495" role="img" aria-label="用冠狀齒輪帶動的旋轉木馬等角圖"></svg></div><div class="say" id="t5" aria-live="polite"></div></div>
+   <div><div class="guess" id="g5"></div><div id="s5"></div></div></div></div></div>
+</section>
+
+<section id="l6" hidden>
+ <div class="band yel"><div class="in"><h2>第 6 關　放手也不會掉</h2><p>蝸桿長得像螺絲，轉一圈只推一顆牙。用它做一台小吊車。</p>
+  <div class="lab"><div><div class="bench"><svg id="v6" viewBox="-250 -128 500 440" role="img" aria-label="蝸桿吊車"></svg></div><div class="say" id="t6" aria-live="polite"></div></div>
+   <div><div class="guess" id="g6"></div><div class="row" id="k6"></div><div id="s6"></div><div class="row"><button id="p6">放手看看</button></div></div></div></div></div>
+</section>
+
+<section id="l7" hidden>
+ <div class="band yel"><div class="in"><h2>第 7 關　槓桿翹翹板</h2><p>一根有孔的橫桿，中間那個孔插在架子上，兩邊掛積木。重的那邊一定贏嗎？</p>
+  <div class="lab"><div><div class="bench"><svg id="v7" viewBox="-340 -110 680 430" role="img" aria-label="掛著積木的槓桿"></svg></div><div class="say" id="t7" aria-live="polite"></div></div>
+   <div><div class="guess" id="g7"></div><div id="s7"></div></div></div></div></div>
+</section>
+
+<section id="l8" hidden>
+ <div class="band yel"><div class="in"><h2>第 8 關　齒輪實驗台</h2><p>先選一顆齒輪，再點一個孔放上去。放在剛剛好的距離，它就會跟著馬達轉。</p>
+  <div class="row" id="k8" role="group" aria-label="選擇工具"></div>
+  <div class="lab"><div class="bench"><svg id="v8" viewBox="-40 -40 640 400" role="img" aria-label="可以放齒輪的孔板"></svg></div>
+   <div><div class="say" id="t8" aria-live="polite" style="margin-bottom:14px"></div><div id="s8"></div><div class="row"><button id="p8"></button><button class="alt" id="u8">上一步</button><button class="alt" id="c8">清空</button></div></div></div></div></div>
+ <div class="band"><div class="in make"><div><h2>五個任務</h2><p>做到了會自動打勾。做法不只一種。</p></div><ul class="mis" id="mis"></ul></div></div>
+ <div class="band soft"><div class="in"><h2>用真的樂高做</h2><p>選一個你最喜歡的組合，照著孔的位置裝到有孔積木上。先數齒輪中間隔了幾格，再插軸。</p><h3>說說看</h3><p>你發明的機器可以用在哪裡？幫它取一個名字，說給家人聽。</p></div></div>
+</section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i),T=Math.PI*2,S=40;          // S：正視圖中 1 格孔距 = 40 單位
+const COL={8:'#d3202a',16:'#1c8a4a',24:'#0a56b8',40:'#f2b705'},SZ=[8,16,24,40];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const shade=(h,f)=>'#'+[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16);return Math.round(Math.max(0,Math.min(255,f>1?v+(255-v)*(f-1):v*f))).toString(16).padStart(2,'0')}).join('');
+const fx=n=>+n.toFixed(2);
+
+/* ───── 齒輪幾何：節圓半徑 = 齒數/16 格，所以兩軸距離 = (齒數和)/16 格 ───── */
+const R=N=>N/16;
+const teeth=N=>{const p=[],w=T/N,a=R(N)+.055,d=R(N)-.075;for(let i=0;i<N;i++)for(const [o,r] of [[-.33,d],[-.14,a],[.14,a],[.33,d]])p.push([Math.cos((i+o)*w)*r,Math.sin((i+o)*w)*r]);return p};
+const plus=(h=.29,t=.1)=>[[h,-t],[h,t],[t,t],[t,h],[-t,h],[-t,t],[-h,t],[-h,-t],[-t,-t],[-t,-h],[t,-h],[t,-t]];
+const circ=(r,n=20,x=0,y=0)=>Array.from({length:n},(_,i)=>[x+Math.cos(i*T/n)*r,y+Math.sin(i*T/n)*r]);
+const HO={8:[],16:[[.62,.15,4]],24:[[.95,.28,4]],40:[[.95,.28,4],[1.85,.3,8]]};       // 裝飾孔：[離中心, 半徑, 數量]
+const holesOf=N=>HO[N].flatMap(([d,r,n])=>Array.from({length:n},(_,i)=>circ(r,16,Math.cos((i+.5)*T/n)*d,Math.sin((i+.5)*T/n)*d)));
+const dd=(p,k=S)=>'M'+p.map(q=>fx(q[0]*k)+' '+fx(q[1]*k)).join('L')+'Z';
+const GP={};SZ.forEach(N=>GP[N]=dd(teeth(N))+holesOf(N).map(h=>dd(h)).join(''));
+
+/* 正視圖齒輪。a：角度，st：貼紙在齒輪上的角度（null 不貼） */
+const gear=(N,x,y,a,st=null,o='')=>{const c=COL[N],r=R(N)*S,rot=`rotate(${fx(a*360/T)})`;
+  return `<g transform="translate(${fx(x*S)} ${fx(y*S)})" ${o}><path class="gr" transform="translate(3 5) ${rot}" d="${GP[N]}" fill-rule="evenodd" opacity=".2"/><g class="gr" transform="${rot}"><path d="${GP[N]}" fill="${c}" fill-rule="evenodd" stroke="${shade(c,.6)}" stroke-width="1.2"/>`+
+  (N>8?`<circle r="${r-9}" fill="none" stroke="${shade(c,.75)}" stroke-width="2"/>`:'')+`<circle r="${N>8?17:13}" fill="${shade(c,1.18)}" stroke="${shade(c,.65)}"/><path d="${dd(plus())}" fill="#1b1f26"/><path d="${dd(plus(.22,.04))}" fill="#4a515c"/>`+
+  (st===null?'':`<circle cx="${fx(Math.cos(st)*(r-(N>8?11:4)))}" cy="${fx(Math.sin(st)*(r-(N>8?11:4)))}" r="${N>8?6.5:4.5}" fill="#fff" stroke="#14181f" stroke-width="1.6"/>`)+'</g></g>'};
+/* 咬合相位：A 的牙尖要對到 B 的牙縫。th 是 A 指向 B 的方向 */
+const mesh=(Na,a,th,Nb)=>th+Math.PI-T/Nb*(.5-Na*(th-a)/T);
+const setRot=(g,a)=>{const e=g.querySelectorAll('.gr'),r=`rotate(${fx(a*360/T)})`;e[0].setAttribute('transform','translate(3 5) '+r);e[1].setAttribute('transform',r)};
+/* 轉向箭頭（dir 1 順時針、-1 逆時針、0 不動） */
+const arrow=(N,x,y,dir)=>{if(!dir)return'';const r=R(N)*S+13,k=N==8?.6:N==16?.75:.5,p=t=>[x*S+Math.sin(t)*r,y*S-Math.cos(t)*r],a=p(-k*dir),b=p(k*dir),t=k*dir,h=9*dir,c=`var(--${dir>0?'cw':'ccw'})`;
+  const [hx,hy]=b,ux=Math.cos(t),uy=Math.sin(t);
+  return `<path d="M${fx(a[0])} ${fx(a[1])}A${r} ${r} 0 0 ${dir>0?1:0} ${fx(hx)} ${fx(hy)}" fill="none" stroke="${c}" stroke-width="5"/><path d="M${fx(hx+ux*h*1.5)} ${fx(hy+uy*h*1.5)}L${fx(hx+uy*9)} ${fx(hy-ux*9)}L${fx(hx-uy*9)} ${fx(hy+ux*9)}Z" fill="${c}"/>`};
+/* 正視圖：有孔積木（上面有顆粒，孔在兩顆粒之間）。x0 是第一個孔的位置 */
+const brickF=(x0,y,n)=>{let g='';for(let i=0;i<n;i++)g+=`<rect x="${(x0-1+i+.2)*S}" y="${(y-.68)*S}" width="${.6*S}" height="${.2*S}" fill="var(--brick)" stroke="var(--brick2)"/>`;
+  g+=`<rect x="${(x0-1)*S}" y="${(y-.48)*S}" width="${n*S}" height="${1.2*S}" rx="2" fill="var(--brick)" stroke="var(--brick2)" stroke-width="1.5"/>`;
+  for(let i=0;i<n-1;i++)g+=hole(x0+i,y);return g};
+const hole=(x,y)=>`<circle cx="${x*S}" cy="${y*S}" r="${.39*S}" fill="var(--brick2)"/><circle cx="${x*S}" cy="${y*S}" r="${.3*S}" fill="var(--hole)"/>`;
+const beamF=(x0,y,n)=>{let g=`<rect x="${(x0-.48)*S}" y="${(y-.48)*S}" width="${(n-.04)*S}" height="${.96*S}" rx="${.48*S}" fill="var(--brick)" stroke="var(--brick2)" stroke-width="1.5"/>`;for(let i=0;i<n;i++)g+=hole(x0+i,y);return g};
+const txt=(x,y,m,z=17,c='')=>`<text x="${fx(x)}" y="${fx(y)}" text-anchor="middle" font-size="${z}" ${c}>${m}</text>`;
+
+/* ───── 等角圖引擎：把側面輪廓沿軸向長出厚度，由遠到近畫 ───── */
+const MP={x:(u,v,w)=>[w,u,v],y:(u,v,w)=>[u,w,v],z:(u,v,w)=>[u,v,w]};
+const Iso=(K=30)=>{const o=[],b=[1e9,1e9,-1e9,-1e9];
+  const P=p=>{const X=(p[0]-p[1])*.866*K,Y=((p[0]+p[1])*.5-p[2])*K;b[0]=Math.min(b[0],X);b[1]=Math.min(b[1],Y);b[2]=Math.max(b[2],X);b[3]=Math.max(b[3],Y);return fx(X)+' '+fx(Y)};
+  const poly=(p,f,s=f,w=.7)=>o.push(`<path d="M${p.map(P).join('L')}Z" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linejoin="round"/>`);
+  const I={o,P,poly,
+   ext(pr,ax,w0,w1,c,{u=0,v=0,smooth=0,holes=[]}={}){const M=MP[ax],n=pr.length,q=[];
+    for(let i=0;i<n;i++){const a=pr[i],e=pr[(i+1)%n],N=M(e[1]-a[1],a[0]-e[0],0),l=Math.hypot(...N)||1;if(N[0]+N[1]+N[2]<=1e-6)continue;
+      const f=.78+(.4*N[2]+.22*N[1])/l,m=M((a[0]+e[0])/2,(a[1]+e[1])/2,0);q.push([m[0]+m[1]+m[2],[M(a[0]+u,a[1]+v,w0),M(e[0]+u,e[1]+v,w0),M(e[0]+u,e[1]+v,w1),M(a[0]+u,a[1]+v,w1)],shade(c,f)])}
+    q.sort((a,b)=>a[0]-b[0]).forEach(k=>poly(k[1],k[2],smooth?k[2]:shade(c,.55)));
+    const cf={x:.8,y:1,z:1.18}[ax];poly(pr.map(p=>M(p[0]+u,p[1]+v,w1)),shade(c,cf),shade(c,.55));
+    holes.forEach(h=>poly(h.map(p=>M(p[0]+u,p[1]+v,w1)),shade(c,.36),shade(c,.5)))},
+   box(x,y,z,a,d,h,c){I.ext([[x,y],[x+a,y],[x+a,y+d],[x,y+d]],'z',z,z+h,c)},
+   cyl(ax,u,v,r,w0,w1,c,holes=[]){I.ext(circ(r,22),ax,w0,w1,c,{u,v,smooth:1,holes})},
+   stud(x,y,z,c){I.cyl('z',x,y,.3,z,z+.2,c)},
+   gear(N,ax,u,v,w0,w1,a,c=COL[N]){const t=p=>p.map(([x,y])=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)]);I.ext(t(teeth(N)),ax,w0,w1,c,{u,v,holes:[...holesOf(N).map(t)]});I.cyl(ax,u,v,.4,w1,w1+.1,c,[t(plus())])},
+   axle(ax,u,v,w0,w1,a=0,c='#3a414c'){I.ext(plus().map(([x,y])=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)]),ax,w0,w1,c,{u,v})},
+   brick(x,y,n,c){I.box(x-1,y,-.725,n,1,1.2,c);for(let i=0;i<n-1;i++){I.poly(circ(.39,20,x+i,0).map(p=>[p[0],y+1,p[1]]),shade(c,.7));I.poly(circ(.29,20,x+i,0).map(p=>[p[0],y+1,p[1]]),shade(c,.36))}for(let i=0;i<n;i++)I.stud(x-.5+i,y+.5,.475,c)},
+   beam(x,y,z,n,c,ax='y',t=1){const p=[];for(let i=0;i<=10;i++)p.push([n-1+Math.cos(-T/4+i*T/20)*.48,Math.sin(-T/4+i*T/20)*.48]);for(let i=0;i<=10;i++)p.push([Math.cos(T/4+i*T/20)*.48,Math.sin(T/4+i*T/20)*.48]);I.ext(p,ax,y,y+t,c,{u:x,v:z,smooth:1,holes:Array.from({length:n},(_,i)=>circ(.3,18,i,0))})},
+   svg(pad=6){return `<svg viewBox="${fx(b[0]-pad)} ${fx(b[1]-pad)} ${fx(b[2]-b[0]+pad*2)} ${fx(b[3]-b[1]+pad*2)}" aria-hidden="true">${o.join('')}</svg>`}};
+  return I};
+const GREY='#b9c0ca';
+/* 組裝圖：每根軸上的零件依前後排序。shafts=[{x,a0,a1,ang,it:[{t,N,y}]}] */
+const asm=(I,n,shafts,ex=0)=>{const ops=[[0,-99,()=>I.brick(0,0,n,GREY)]],W={gear:.6,bush:.5,crank:.55};
+  shafts.forEach(s=>{const a=s.ang||0,ob=[[0,1]],its=(s.it||[]).map((i,k)=>({...i,y:i.y+ex*(k+1)*1.3}));
+    its.forEach(i=>{ob.push([i.y,i.y+W[i.t]]);ops.push([i.y,s.x,()=>i.t=='gear'?I.gear(i.N,'y',s.x,0,i.y,i.y+.5,a+(i.ph||0)):i.t=='bush'?I.cyl('y',s.x,0,.4,i.y,i.y+.5,'#d9dde3',[plus()]):crank(I,s.x,i.y,a)])});
+    let p=s.a0-ex*3.6;const e=s.a1-ex*3.6;ob.sort((x,y)=>x[0]-y[0]);
+    const seg=(f,g)=>g-f>.02&&ops.push([f,s.x,()=>I.axle('y',s.x,0,f,g,a)]);
+    ob.forEach(([f,g])=>{seg(p,Math.min(e,f));p=Math.max(p,g)});seg(p,e)});
+  ops.sort((a,b)=>a[0]-b[0]||a[1]-b[1]).forEach(o=>o[2]());return I};
+const crank=(I,x,y,a)=>{const n=3,p=[];const c=Math.cos(a),s=Math.sin(a),r=([u,v])=>[u*c-v*s,u*s+v*c];
+  for(let i=0;i<=8;i++)p.push(r([2+Math.cos(-T/4+i*T/16)*.42,Math.sin(-T/4+i*T/16)*.42]));for(let i=0;i<=8;i++)p.push(r([Math.cos(T/4+i*T/16)*.42,Math.sin(T/4+i*T/16)*.42]));
+  I.ext(p,'y',y,y+.5,'#e8edf2',{u:x,v:0,smooth:1,holes:[circ(.28,16,...r([1,0]))]});const h=r([2,0]);I.cyl('y',x+h[0],h[1],.28,y+.5,y+1.5,'#d3202a')};
+
+/* 零件縮圖 */
+const pic={
+ g:N=>{const I=Iso(20);I.gear(N,'y',0,0,0,.5,.12);return I.svg()},
+ crown:()=>{const I=Iso(24),c='#aeb6c1';I.cyl('z',0,0,1.42,0,.3,c);const q=[];for(let i=0;i<24;i++){const a=(i+.5)*T/24;q.push([Math.cos(a)+Math.sin(a),a])}
+  const d=([,a])=>I.ext([[1.18,-.07],[1.42,-.09],[1.42,.09],[1.18,.07]].map(([x,y])=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)]),'z',.3,.62,c);
+  q.sort((a,b)=>a[0]-b[0]).filter(k=>k[0]<0).forEach(d);I.cyl('z',0,0,.42,.3,.62,c,[plus()]);q.filter(k=>k[0]>=0).forEach(d);return I.svg()},
+ worm:()=>{const I=Iso(30),c='#aeb6c1';I.cyl('y',0,0,.36,0,.12,c);for(let i=0;i<5;i++){I.cyl('y',0,0,.36,.12+i*.38,.2+i*.38,c);I.cyl('y',0,0,.52,.2+i*.38,.36+i*.38,c)}I.cyl('y',0,0,.36,2,2.12,c,[plus()]);return I.svg()},
+ axle:()=>{const I=Iso(26);I.axle('y',0,0,0,4);return I.svg()},
+ bush:()=>{const I=Iso(40);I.cyl('y',0,0,.42,0,.18,'#d9dde3');I.cyl('y',0,0,.33,.18,.62,'#d9dde3');I.cyl('y',0,0,.42,.62,.8,'#d9dde3',[plus()]);return I.svg(14)},
+ brick:(n=6)=>{const I=Iso(22);I.brick(0,0,n,GREY);return I.svg()},
+ beam:(n=7)=>{const I=Iso(22);I.beam(0,0,0,n,GREY);return I.svg()},
+ crank:()=>{const I=Iso(24);crank(I,0,0,0);return I.svg()},
+ pin:()=>{const I=Iso(40);I.cyl('y',0,0,.29,0,.9,'#3a414c');I.cyl('y',0,0,.38,.9,1.1,'#3a414c');I.cyl('y',0,0,.29,1.1,2,'#3a414c');return I.svg(14)},
+ rope:()=>`<svg viewBox="0 0 80 60" aria-hidden="true"><path d="M8 40C20 8 34 8 36 30S52 54 72 18" fill="none" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/></svg>`,
+ cup:()=>`<svg viewBox="0 0 80 60" aria-hidden="true"><path d="M20 8H60L54 54H26Z" fill="#d3202a" stroke="#7d0b10" stroke-width="2"/><path d="M22 22H58L56.500 34H23.500Z" fill="#fff"/></svg>`};
+
+/* ───── 拉桿元件：目前值跟著握把走，下方刻度，左右有 −／＋ ───── */
+const slider=(host,{label,min,max,step=1,v,ticks=[],fmt=x=>x,jump=step,on})=>{
+  const id=host+'-'+$(host).children.length,w=document.createElement('div');w.className='ctl';
+  w.innerHTML=`<label for="${id}">${label}</label><div class="sw"><button type="button" aria-label="減少">−</button><div class="sl"><output for="${id}"></output><input type="range" id="${id}" min="${min}" max="${max}" step="${step}"><span></span></div><button type="button" aria-label="增加">+</button></div>`;
+  $(host).append(w);const e=w.querySelector('input'),o=w.querySelector('output'),[m,p]=w.querySelectorAll('button');
+  const s={label:w.querySelector('label'),get v(){return +e.value},range(a,b,t){e.min=a;e.max=b;w.querySelector('span').innerHTML=t.map(k=>`<i style="left:${at(k)}">${fmt(k,1)}</i>`).join('')},
+    set(x,q){e.value=x;const V=+e.value;o.textContent=fmt(V);o.style.left=at(V);e.setAttribute('aria-valuetext',fmt(V));m.disabled=V<=+e.min;p.disabled=V>=+e.max;q||on(V)}};
+  const at=x=>`calc(19px + (100% - 38px)*${(x-e.min)/(e.max-e.min)})`;
+  s.range(min,max,ticks);e.oninput=()=>s.set(e.value);m.onclick=()=>s.set(s.v-jump);p.onclick=()=>s.set(s.v+jump);s.set(v,1);return s};
+/* 用手指直接轉齒輪：回傳轉了幾圈的變化量 */
+const spin=(el,fn)=>{const sv=el.ownerSVGElement;let last=null;
+  const ang=e=>{const r=el.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)};
+  el.onpointerdown=e=>{last=ang(e);el.setPointerCapture(e.pointerId);e.preventDefault()};
+  el.onpointermove=e=>{if(last===null)return;const a=ang(e);let d=a-last;if(d>Math.PI)d-=T;if(d<-Math.PI)d+=T;last=a;fn(d/T)};
+  el.onpointerup=el.onpointercancel=()=>last=null};
+const q1=x=>{const r=Math.round(x*10)/10;return Number.isInteger(r)?r:r.toFixed(1)};
+
+/* ───── 進度（存在平板裡） ───── */
+let sv={d:{}};try{sv=Object.assign(sv,JSON.parse(localStorage.getItem('lego-gears')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('lego-gears',JSON.stringify(sv))}catch(e){}};
+const LV=[['l1','認識零件','拆開來看，軸和齒輪怎麼卡在一起',()=>{const I=Iso(22);return asm(I,4,[{x:1,a0:-1,a1:3,it:[{t:'gear',N:24,y:1.2}]}]).svg()}],
+ ['l2','數牙齒','小齒輪要轉幾圈，大齒輪才轉一圈',()=>{const I=Iso(22);return asm(I,5,[{x:0,a0:0,a1:2.4,it:[{t:'gear',N:8,y:1.2}]},{x:2,a0:0,a1:2.4,it:[{t:'gear',N:24,y:1.2}]}]).svg()}],
+ ['l3','誰跟誰同方向','一排齒輪，猜最後一顆往哪轉',()=>{const I=Iso(20);return asm(I,6,[0,2,4].map((x,i)=>({x,a0:0,a1:2.2,it:[{t:'gear',N:i%2?8:24,y:1.2,ph:i%2?T/16:0}]}))).svg()}],
+ ['l4','變超快','疊四層齒輪，轉 1 圈變 81 圈',()=>{const I=Iso(20);return asm(I,6,[{x:0,a0:0,a1:2.2,it:[{t:'gear',N:24,y:1.2}]},{x:2,a0:0,a1:3.2,it:[{t:'gear',N:8,y:1.2,ph:T/16},{t:'gear',N:24,y:2}]},{x:4,a0:0,a1:3.6,it:[{t:'gear',N:8,y:2,ph:T/16}]}]).svg()}],
+ ['l5','轉個彎','做一座旋轉木馬',pic.crown],['l6','放手不會掉','蝸桿小吊車',pic.worm],['l7','槓桿翹翹板','輕的也能贏重的',()=>pic.beam(9)],['l8','齒輪實驗台','自己拼、自己玩，挑戰五個任務',()=>pic.g(40)]];
+const home=()=>{const n=LV.filter(l=>sv.d[l[0]]).length;$('cnt').textContent=n?`　已經收集 ${n} 塊，共 8 塊。`:'';
+  LV.forEach(l=>{const e=$('map').querySelector(`[href="#${l[0]}"] em`);e.textContent=sv.d[l[0]]?'得到積木了':''})};
+$('map').innerHTML=LV.map((l,i)=>`<a href="#${l[0]}">${l[3]()}<strong>${i+1}　${l[1]}</strong><span>${l[2]}</span><em></em></a>`).join('');
+$('nav').innerHTML='<a href="#home">首頁</a>'+LV.map((l,i)=>`<a href="#${l[0]}">${i+1} ${l[1]}</a>`).join('');
+const win=id=>{if(!sv.d[id]){sv.d[id]=1;save();home()}};
+
+/* ───── 先猜再玩：玩到關鍵狀態才揭曉 ───── */
+const GS={
+ l1:['軸轉的時候，誰會跟著一起轉？',['齒輪','有孔積木','兩個都會'],0,'齒輪的洞是十字形，會卡住軸。積木的孔是圓的，軸在裡面空轉。'],
+ l2:['8 齒要轉幾圈，24 齒才會轉完 1 圈？',['1 圈','2 圈','3 圈','8 圈'],2,'8 顆牙轉 3 圈，剛好推完 24 顆牙。'],
+ l3:['5 顆齒輪排一排，第 5 顆和第 1 顆比，方向怎樣？',['相同','相反'],0,'每多一顆就反過來一次，第 1、3、5 顆方向都一樣。'],
+ l4:['一層會變快 3 倍。疊兩層，會變快幾倍？',['5 倍','6 倍','9 倍'],2,'第二層把 3 倍再變 3 倍，3 × 3 = 9。'],
+ l5:['把手的 8 齒轉 3 圈，木馬會轉幾圈？',['1 圈','3 圈','9 圈'],0,'轉彎以後，數牙齒的方法還是一樣。3 × 8 = 24。'],
+ l6:['手放開以後，哪一種吊車的杯子會掉下來？',['用蝸桿的','用小齒輪的','兩種都會'],1,'小齒輪會被重物拉著倒轉。蝸桿只能推別人，別人推不動它。'],
+ l7:['左邊 4 塊、右邊 2 塊，有可能平衡嗎？',['有可能','不可能'],0,'把 2 塊那邊掛遠一點，就能平衡。']};
+const G={};
+Object.entries(GS).forEach(([k,[q,o,a,why]])=>{const e=$('g'+k[1]);e.innerHTML=`<p>先猜猜看：${q}</p><div class="row">${o.map((x,i)=>`<button class="alt" data-i="${i}" aria-pressed="false">${x}</button>`).join('')}</div><div class="m" role="status">選一個，再動手找答案。</div>`;
+  const m=e.querySelector('.m');G[k]={p:null,done:0};
+  e.onclick=v=>{const b=v.target.closest('button');if(!b||G[k].done)return;G[k].p=+b.dataset.i;e.querySelectorAll('button').forEach(c=>c.setAttribute('aria-pressed',c==b));m.textContent='記下來了。現在去拉拉桿，看看對不對。'};
+  G[k].tell=()=>{if(G[k].done||G[k].p===null)return;G[k].done=1;e.querySelectorAll('button').forEach(c=>c.disabled=true);m.innerHTML=(G[k].p==a?'<b class="good">你猜對了！</b>':`<b>答案是「${o[a]}」。</b>`)+why}});
+
+/* ───── 首頁：40-8-24 ───── */
+let hero=()=>{const V=$('hV'),b8=mesh(40,0,0,8),b24=mesh(8,b8,0,24),up=-T/4;
+  const g=[[40,-2.5,0,1],[8,.5,b8,-5],[24,2.5,b24,40/24]];
+  V.innerHTML=brickF(-4.5,0,11)+g.map(([N,x,a])=>gear(N,x,0,a,up-a,'class="drag"')).join('');
+  const el=[...V.querySelectorAll('.drag')];
+  const s=slider('hS',{label:'轉動黃色大齒輪',min:0,max:3,step:.01,jump:.1,v:.2,ticks:[0,1,2,3],fmt:(v,t)=>t?v:q1(v)+' 圈',on:v=>{el.forEach((e,i)=>setRot(e,g[i][2]+v*T*g[i][3]));
+    $('hT').innerHTML=`<p>黃色 <b>${q1(v)}</b> 圈　紅色 <b>${q1(v*5)}</b> 圈　藍色 <b>${q1(v*40/24)}</b> 圈</p>`}});
+  el.forEach((e,i)=>spin(e,d=>s.set(s.v+d/g[i][3])));s.set(.2)};
+
+/* ───── 第 1 關 ───── */
+const L={};
+L.l1={init(){const go=()=>{const I=Iso(34);asm(I,5,[{x:1.0,a0:-1.2,a1:4,ang:-r.v*T,it:[{t:'gear',N:24,y:1.25},{t:'bush',y:2},{t:'crank',y:2.7}]}],e.v/10);
+    $('v1').setAttribute('viewBox','-250 -150 470 380');$('v1').innerHTML=I.o.join('');
+    $('t1').innerHTML=e.v>5?'<p>軸和齒輪的洞都是<b>十字形</b>，積木的孔是<b>圓形</b>。</p>':r.v>0?'<p>軸、齒輪、把手一起轉，灰色積木不動。</p>':'<p>先把零件拆開，看看每個洞的形狀。</p>';if(r.v>=.5&&seen)G.l1.tell()};
+  let seen=0;const e=slider('s1',{label:'拆開零件',min:0,max:10,step:.1,jump:1,v:7,ticks:[0,10],fmt:(v,t)=>v<=0?'組合':v>=10?'拆開':t?v:q1(v),on:v=>{seen=1;go()}}),r=slider('s1',{label:'轉動把手',min:0,max:3,step:.01,jump:.1,v:0,ticks:[0,1,2,3],fmt:(v,t)=>t?v:q1(v)+' 圈',on:()=>{seen=1;go()}});go();
+  $('gal').innerHTML=[[pic.g(8),'8 齒齒輪','最小顆，轉得最快。'],[pic.g(16),'16 齒齒輪','只喜歡和另一顆 16 齒配對，第 2 關會知道原因。'],[pic.g(24),'24 齒齒輪','牙齒剛好是 8 齒的 3 倍。'],[pic.g(40),'40 齒齒輪','最大顆，轉得最慢，也最有力。'],[pic.crown(),'冠狀齒輪','牙齒立起來像皇冠，能讓轉動轉彎。'],[pic.worm(),'蝸桿','像螺絲一樣，一圈只推一顆牙。'],[pic.brick(),'有孔積木','上面是顆粒，側面是圓孔。6 顆粒的有 5 個孔。'],[pic.beam(),'橫桿','沒有顆粒，兩頭圓圓的，只有孔。'],[pic.axle(),'十字軸','從前面看是一個加號，負責把轉動傳出去。'],[pic.bush(),'軸套','套在軸上，不讓齒輪滑走。'],[pic.pin(),'插銷','圓圓的，把兩根橫桿接在一起。']].map(([p,n,t])=>`<div>${p}<h3>${n}</h3><p>${t}</p></div>`).join('')}};
+
+/* ───── 第 2 關：任選兩顆，孔距 = (齒數和)/16，出現半格就插不進同一根積木 ───── */
+L.l2={init(){const V=$('v2'),t=$('t2');let el=[],rat,b0,ok;
+  const build=()=>{const A=SZ[a.v],B=SZ[b.v],d=(A+B)/16;ok=Number.isInteger(d);rat=A/B;const x=-Math.ceil(d/2-(A-B)/32-.01)+0,y=0;b0=mesh(A,0,0,B);
+    V.innerHTML=brickF(-5,y,12)+gear(A,x,y,0,-T/4,'class="drag"')+gear(B,x+d,y,b0,-T/4-b0,ok?'class="drag"':'opacity=".45"')+
+     (ok?`<path d="M${x*S} 108H${(x+d)*S}M${x*S} 100V116M${(x+d)*S} 100V116" stroke="var(--ink)" stroke-width="3" fill="none"/>`+Array.from({length:d-1},(_,i)=>`<path d="M${(x+i+1)*S} 102V114" stroke="var(--ink)" stroke-width="2"/>`).join('')+txt((x+d/2)*S,127,`隔 ${d} 格`,15):`<path d="M${(x+d)*S-16} -16l32 32m0 -32l-32 32" stroke="var(--red)" stroke-width="7" stroke-linecap="round"/>`+txt((x+d/2)*S,124,`要隔 ${d} 格，可是沒有半格的孔`,16,'style="fill:var(--red)"'));
+    el=[...V.querySelectorAll('.drag')];if(ok){spin(el[0],k=>r.set(r.v+k));spin(el[1],k=>r.set(r.v-k/rat))}turn()};
+  const turn=()=>{const A=SZ[a.v],B=SZ[b.v],v=r.v;setRot(el[0],v*T);if(!ok){t.innerHTML=`<p class="bad">裝不起來。${A} 齒和 ${B} 齒的軸會落在兩個孔的中間。</p><p>換一顆試試看，哪些齒輪可以配對？</p>`;return}
+    setRot(el[1],b0-v*T*rat);const w=v*rat;
+    t.innerHTML=`<p class="big">左 ${q1(v)} 圈　右 ${q1(w)} 圈</p><p>左邊推了 ${Math.floor(v*A+.001)} 顆牙。`+(v<Math.max(1,1/rat)-.01?'繼續轉，看右邊的貼紙什麼時候回到上面。':rat==1?'兩顆一樣大，圈數也一樣。':rat<1?`左邊轉 ${q1(1/rat)} 圈，右邊才轉 1 圈，變慢但更有力。`:`左邊轉 1 圈，右邊轉 ${q1(rat)} 圈，變快了。`)+'</p>';
+    if(A==8&&B==24&&v>=2.99)G.l2.tell()};
+  const f=i=>SZ[i]+' 齒',o={min:0,max:3,ticks:[0,1,2,3],fmt:(v,k)=>k?SZ[v]:f(v),on:()=>{r.set(0,1);build()}};
+  const a=slider('s2',{label:'左邊齒輪',v:0,...o}),b=slider('s2',{label:'右邊齒輪',v:2,...o}),r=slider('s2',{label:'轉動左邊齒輪',min:0,max:10,step:.01,jump:.25,v:0,ticks:[0,1,2,3,4,5,6,7,8,9,10],fmt:(v,k)=>k?v:q1(v)+' 圈',on:turn});build()}};
+
+/* ───── 第 3 關：一排齒輪 ───── */
+L.l3={init(){const V=$('v3');let g=[],el=[],moved=0;
+  const build=()=>{const n=c.v,m=k.v?24:8;g=[];let x=0,a=0;for(let i=0;i<n;i++){const N=i==0||i==n-1?24:m;if(i){const p=g[i-1];x+=(p.N+N)/16;a=mesh(p.N,p.a,0,N)}g.push({N,x,a,s:(i%2?-1:1)*24/N})}
+    const w=x+4,H=Math.max(6.4,w*.42);V.setAttribute('viewBox',`${-2*S} ${-H/2*S} ${w*S} ${H*S}`);const f=Math.max(18,w*1.7);
+    V.innerHTML=brickF(-1,0,Math.round(x)+4)+g.map((q,i)=>gear(q.N,q.x,0,q.a,-T/4-q.a,'class="drag"')).join('')+'<g id="ar3"></g>'+g.map((q,i)=>txt(q.x*S,(1.65*S)+f*1.05,`${i+1}`,f)).join('');
+    el=[...V.querySelectorAll('.drag')];el.forEach((e,i)=>spin(e,d=>r.set(r.v+d/g[i].s)));turn()};
+  const turn=()=>{const n=c.v,v=r.v;el.forEach((e,i)=>setRot(e,g[i].a+v*T*g[i].s));if(v>0)moved=1;
+    $('ar3').innerHTML=v>0?g.map((q,i)=>arrow(q.N,q.x,0,i%2?-1:1)).join(''):'';
+    $('t3').innerHTML=v>0?`<p>第 1 顆順時針，第 ${n} 顆<b style="color:var(--${n%2?'cw':'ccw'})">${n%2?'也是順時針':'是逆時針'}</b>。</p><p>第 1 顆 ${q1(v)} 圈，第 ${n} 顆也是 ${q1(v)} 圈。${k.v?'':'中間的小齒輪轉得快，但只負責傳話。'}</p>`:'<p>轉動第 1 顆，看箭頭的方向。順時針就是時鐘走的方向。</p>';if(n==5&&v>.2)G.l3.tell()};
+  const c=slider('s3',{label:'一共幾顆齒輪',min:2,max:6,v:3,ticks:[2,3,4,5,6],fmt:(v,t)=>t?v:v+' 顆',on:()=>build()}),k=slider('s3',{label:'中間齒輪的大小',min:0,max:1,v:0,ticks:[0,1],fmt:v=>v?'24 齒':'8 齒',on:()=>build()}),
+   r=slider('s3',{label:'轉動第 1 顆',min:0,max:4,step:.01,jump:.1,v:0,ticks:[0,1,2,3,4],fmt:(v,t)=>t?v:q1(v)+' 圈',on:turn});build()}};
+
+/* ───── 第 4 關：同一根軸上裝一小一大，每一層放在不同前後位置 ───── */
+const fast=(N,x,y)=>`<g transform="translate(${x*S} ${y*S})"><circle r="${R(N)*S+2}" fill="${COL[N]}" opacity=".45"/><circle r="${R(N)*S-5}" fill="${COL[N]}"/></g>`;
+L.l4={run:!calm,a:0,init(){const go=()=>{this.draw()};
+  this.n=slider('s4',{label:'疊幾層',min:1,max:4,v:1,ticks:[1,2,3,4],fmt:(v,t)=>t?v:v+' 層',on:()=>{this.touch=1;go()}});this.sp=slider('s4',{label:'手轉多快（10 秒轉幾圈）',min:1,max:6,v:2,ticks:[1,2,3,4,5,6],fmt:(v,t)=>t?v:v+' 圈',on:go});
+  $('p4').onclick=()=>{this.run=!this.run;go()};go()},
+ draw(){const n=this.n.v,V=$('v4');let g='';$('p4').textContent=this.run?'停下來':'開始轉';
+  const X=[...Array(n+1).keys()],A=[0];for(let i=1;i<=n;i++)A[i]=mesh(24,A[i-1],0,8);this.A=A;
+  g+=brickF(0,0,10);
+  // 後面的層先畫：第 i 層＝第 i 根軸的 24 齒 + 第 i+1 根軸的 8 齒
+  for(let i=n-1;i>=0;i--){const quick=this.sp.v/10*3**(i+1)*8>14&&this.run;g+=`<g data-s="${i}">${this.sp.v/10*3**i*24>14&&this.run&&i?fast(24,i*2,0):gear(24,i*2,0,A[i],-T/4)}</g><g data-s="${i+1}">${quick?fast(8,i*2+2,0):gear(8,i*2+2,0,A[i+1],null)}</g>`}
+  g+=`<g data-s="${n}" id="top4"></g>`+txt(0,-78,'用手轉這顆',15)+txt(n*2*S,-34,'陀螺',15);
+  // 俯視圖：看得出每一層前後錯開
+  const y0=128,k=20;g+=txt(-52,y0-8,'從上面看',15,'style="text-anchor:start"')+`<rect x="${-S}" y="${y0}" width="${10*S}" height="16" fill="var(--brick)" stroke="var(--brick2)"/>`;
+  for(const i of X)g+=`<rect x="${i*2*S-3}" y="${y0-4}" width="6" height="${20+(i<n?i+1:i)*k+(i==n?12:6)}" fill="#3a414c"/>`;
+  const bar=(N,x,j)=>{const w=R(N)*S;return `<rect x="${x*S-w}" y="${y0+20+j*k}" width="${w*2}" height="13" rx="2" fill="${COL[N]}" stroke="${shade(COL[N],.6)}"/>`};
+  for(let i=0;i<n;i++)g+=bar(24,i*2,i)+bar(8,i*2+2,i);
+  g+=`<ellipse cx="${n*2*S}" cy="${y0+38+(n-1)*k+8}" rx="16" ry="5" fill="#e06a00"/>`;
+  V.innerHTML=g;this.pos();const e=Array(n).fill(3).join(' × '),m=3**n;
+  $('t4').innerHTML=`<p>你轉 1 圈，陀螺轉</p><p class="big">${n>1?e+' = ':''}${m} 圈</p><p>${n==4?'用真的樂高疊四層會很重，因為越快就越費力。':n==1?'24 顆牙推 8 顆牙，變快 3 倍。':'每多一層，就再乘以 3。'}</p>`;if(n==2&&this.touch)G.l4.tell()},
+ pos(){const n=this.n.v;$('v4').querySelectorAll('[data-s]').forEach(e=>{const i=+e.dataset.s,g=e.querySelector('.gr')?.parentNode;if(g)setRot(g,this.A[i]+(i%2?-1:1)*this.a*T*3**i)});
+  const f=this.sp.v/10*3**n,q=f>4&&this.run,a=(n%2?-1:1)*this.a*360*3**n%360;$('top4').innerHTML=`<g transform="translate(${n*2*S} 0)"><circle r="13" fill="#e06a00" stroke="#7a3a00" stroke-width="1.5"/>${q?'<circle r="8" fill="none" stroke="#ffc48a" stroke-width="5" opacity=".8"/>':`<path transform="rotate(${fx(a)})" d="M0 0L10 -5A11 11 0 0 1 10 5ZM0 0L-10 -5A11 11 0 0 0 -10 5Z" fill="#fff"/>`}<circle r="3" fill="#1b1f26"/></g>`},
+ tick(t){if(this.run){this.a+=t*this.sp.v/10;this.pos()}}};
+
+/* ───── 第 5 關：旋轉木馬（等角圖） ───── */
+const horse=(x,y,f,c)=>`<g transform="translate(${fx(x)} ${fx(y)}) scale(${f} 1)"><path d="M0 -34V26" stroke="#8a6a10" stroke-width="3"/><path d="M-19 -3C-21 -11 -12 -12 -4 -10C4 -9 7 -13 11 -22L14 -27L16 -22L26 -15L23 -10L16 -12C15 -4 15 1 11 4L15 17H10L5 6H-8L-13 17H-18L-14 4C-17 3 -18 0 -19 -3Z" fill="${c}" stroke="${shade(c,.55)}" stroke-width="1.5" stroke-linejoin="round"/><path d="M-19 -5Q-28 -2 -26 9" stroke="${shade(c,.55)}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M-7 -11Q0 -6 4 -11" stroke="#fff" stroke-width="4" fill="none"/><circle cx="17" cy="-18" r="1.500" fill="#14181f"/></g>`;
+L.l5={init(){const go=()=>{const N=SZ[k.v],r=R(N),v=h.v,ph=v*T*N/24,I=Iso(38),zb=-3.5,za=-r-.02;
+    // 底板與支架
+    I.box(-2.2,-2.2,zb-.35,7,4.4,.35,'#1c8a4a');for(let i=0;i<7;i++)for(let j=0;j<4;j++)I.stud(-1.7+i,-1.65+j*1.1,zb,'#1c8a4a');
+    I.axle('z',0,0,zb,0);
+    const psi=T/4+T/2/N-ph*24/N;
+    I.axle('x',0,za,.4,1.0,psi);I.gear(N,'x',0,za,1.0,1.5,psi);I.axle('x',0,za,1.6,2.7,psi);
+    I.ext([[-.5,zb],[.5,zb],[.5,za+.6],[-.5,za+.6]],'x',2.7,3.5,GREY,{holes:[circ(.3,18,0,za)]});I.axle('x',0,za,3.5,3.9,psi);
+    {const c=Math.cos(psi),s=Math.sin(psi),q=([a,b])=>[a*c-b*s,a*s+b*c],p=[];for(let i=0;i<=8;i++)p.push(q([1.2+Math.cos(-T/4+i*T/16)*.3,Math.sin(-T/4+i*T/16)*.3]));for(let i=0;i<=8;i++)p.push(q([Math.cos(T/4+i*T/16)*.3,Math.sin(T/4+i*T/16)*.3]));I.ext(p,'x',3.9,4.2,'#e8edf2',{u:0,v:za,smooth:1});const e=q([1.2,0]);I.cyl('x',e[0],za+e[1],.22,4.2,4.9,'#d3202a')}
+    // 冠狀齒輪與轉盤
+    I.gear(24,'z',0,0,.06,.5,ph,'#aeb6c1');I.cyl('z',0,0,.4,.5,1.1,'#d9dde3');I.cyl('z',0,0,2.05,1.1,1.28,'#f2b705');
+    const cs=['#fff4d6','#d3202a','#7db4ff','#a86b3c'],a=[];for(let i=0;i<4;i++){const t=ph+i*T/4+.4;a.push([Math.cos(t),Math.sin(t),cs[i],i])}a.sort((p,q)=>p[0]+p[1]-q[0]-q[1]);
+    const put=q=>{const [x,y]=I.P([q[0]*1.5,q[1]*1.5,2.05]).split(' ');I.o.push(horse(+x,+y,-q[1]-q[0]>=0?1:-1,q[2]))};   // 依移動方向左右翻面
+    a.filter(q=>q[0]+q[1]<0).forEach(put);I.cyl('z',0,0,.16,1.28,4.1,'#c8141b');a.filter(q=>q[0]+q[1]>=0).forEach(put);
+    // 屋頂
+    const n=16,top=[0,0,5],rm=Array.from({length:n},(_,i)=>{const t=ph+i*T/n;return[Math.cos(t)*2.15,Math.sin(t)*2.15,4.15]});rm.map((p,i)=>[p,rm[(i+1)%n],i]).sort((p,q)=>p[0][0]+p[0][1]-q[0][0]-q[0][1]).forEach(([p,q,i])=>I.poly([p,q,top],i%2?'#d3202a':'#fff','#7d0b10'));
+    $('v5').innerHTML=I.o.join('');
+    $('t5').innerHTML=`<p class="big">把手 ${q1(v)} 圈　木馬 ${q1(v*N/24)} 圈</p><p>${v*N/24<.99?'繼續轉，看木馬什麼時候轉完一圈。':N==24?'兩顆都是 24 齒，圈數一樣。':N==16?'16 齒轉 3 圈，木馬轉 2 圈。':'8 齒轉 3 圈，木馬才轉 1 圈，慢慢的剛剛好。'}</p>`;if(N==8&&v>=2.99)G.l5.tell()};
+  const k=slider('s5',{label:'把手上的齒輪',min:0,max:2,v:0,ticks:[0,1,2],fmt:(v,t)=>t?SZ[v]:SZ[v]+' 齒',on:()=>go()}),h=slider('s5',{label:'轉把手',min:0,max:12,step:.02,jump:.25,v:0,ticks:[0,3,6,9,12],fmt:(v,t)=>t?v:q1(v)+' 圈',on:()=>go()});go()}};
+
+/* ───── 第 6 關：蝸桿吊車。蝸桿轉 1 圈 = 24 齒輪前進 1 牙 ───── */
+L.l6={w:1,fall:0,sw:0,init(){
+  $('k6').innerHTML=`<button class="alt" data-w="1">用蝸桿</button><button class="alt" data-w="0">用 8 齒小齒輪</button>`;
+  this.r=slider('s6',{label:'轉把手，把杯子吊起來',min:0,max:36,step:.05,jump:1,v:12,ticks:[0,12,24,36],fmt:(v,t)=>t?v:q1(v)+' 圈',on:()=>{this.fall=0;this.draw()}});
+  $('k6').onclick=e=>{const b=e.target.closest('button');if(!b)return;const up=this.r.v/(this.w?24:3);this.w=+b.dataset.w;this.fall=0;this.r.range(0,this.w?36:4.5,this.w?[0,12,24,36]:[0,1,2,3,4]);this.r.set(up*(this.w?24:3))};
+  $('p6').onclick=()=>{if(this.w){this.sw=1;this.held=1;if(this.fell)G.l6.tell()}else{this.fall=.01;this.vel=0}this.draw()};this.draw()},
+ draw(){const w=this.w,v=this.r.v,b=v/(w?24:3)*T,V=$('v6');[...$('k6').children].forEach(e=>e.setAttribute('aria-pressed',+e.dataset.w==w));
+  const pit=T*1.5/24*S;let g=brickF(-5,0,12);       // pit：蝸桿牙距 = 齒輪牙距
+  const a0=w?-T/4+T/48:0,A=a0+b;
+  if(w){g+=gear(24,0,0,A,-T/4-a0);const y=-2*S,sh=((v%1)*pit+pit)%pit;
+    g+=`<rect x="${-4.4*S}" y="${y-5}" width="${6.4*S}" height="10" fill="#3a414c"/><clipPath id="wc"><rect x="${-S}" y="${y-22}" width="${2*S}" height="44"/></clipPath><rect x="${-S}" y="${y-14}" width="${2*S}" height="28" fill="#8e97a3"/><g clip-path="url(#wc)">`;
+    for(let i=-5;i<6;i++)g+=`<path d="M${fx(i*pit+sh-7)} ${y-22}h7L${fx(i*pit+sh+3.5)} ${y+22}h-7Z" fill="#d5dae1" stroke="#5b6470"/>`;
+    const c=Math.cos(v*T);g+=`</g><rect x="${-4.6*S}" y="${fx(Math.min(y,y-c*34)-4)}" width="9" height="${fx(Math.abs(c*34)+8)}" rx="4" fill="#e8edf2" stroke="#5b6470"/><rect x="${-5.4*S}" y="${fx(y-c*34-6)}" width="34" height="12" rx="5" fill="#d3202a" stroke="#7d0b10"/>`+txt(1.75*S,y-14,'蝸桿',17)}
+  else{const d=mesh(24,A,-T/4,8);g+=gear(24,0,0,A,-T/4)+gear(8,0,-2,d,null)+`<g transform="translate(0 ${-2*S}) rotate(${fx(d*360/T)})"><rect x="-8" y="-8" width="58" height="16" rx="8" fill="#e8edf2" stroke="#5b6470"/><circle cx="42" r="10" fill="#d3202a" stroke="#7d0b10"/></g>`}
+  // 捲線軸在齒輪前面，繩子從左側往下
+  const cy=262-b*20*.98,sway=Math.sin(this.sw*14)*this.sw*7;
+  g+=`<circle r="20" fill="#e8edf2" stroke="#5b6470" stroke-width="2"/><circle r="13" fill="none" stroke="#8a5a2b" stroke-width="4"/><path d="${dd(plus())}" fill="#1b1f26" transform="rotate(${fx(b*360/T)})"/><path d="M-20 0L${fx(-20+sway)} ${fx(cy-26)}" stroke="#8a5a2b" stroke-width="4"/>
+   <g transform="translate(${fx(-20+sway)} ${fx(cy)})"><path d="M-17 -3L0 -27L17 -3" fill="none" stroke="#8a5a2b" stroke-width="3"/><ellipse cx="-5" cy="-4" rx="9" ry="5" fill="#f2b705" stroke="#8a6a10"/><ellipse cx="7" cy="-3" rx="9" ry="5" fill="#f2b705" stroke="#8a6a10"/><path d="M-20 -2H20L14 38H-14Z" fill="#d3202a" stroke="#7d0b10" stroke-width="1.5"/><path d="M-18 10H18L16.500 22H-16.500Z" fill="#fff"/></g><path d="M-240 303H240" stroke="var(--ink)" stroke-width="4"/>`;
+  V.innerHTML=g;
+  $('t6').innerHTML=this.fall?'<p class="bad">杯子掉下去了！重物拉著齒輪倒轉，把手也跟著亂轉。</p>':w?`<p class="big">蝸桿 ${q1(v)} 圈　齒輪 ${q1(v/24)} 圈</p><p>${this.held?'放手了，杯子停在原地，一點也沒掉。':'蝸桿轉 24 圈，24 齒才轉 1 圈。很慢，可是很有力。'}</p>`:`<p class="big">把手 ${q1(v)} 圈　齒輪 ${q1(v/3)} 圈</p><p>轉 3 圈就上升這麼多，很快。放手會怎樣？</p>`},
+ tick(t){if(this.sw>0){this.sw=Math.max(0,this.sw-t*.8);this.draw()}
+  if(this.fall&&this.r.v>0){this.vel+=t*5;this.r.set(Math.max(0,this.r.v-this.vel*t),1);this.fell=1;this.draw();if(this.r.v<=0&&this.held)G.l6.tell();else if(this.r.v<=0)$('t6').innerHTML+='<p>換成蝸桿，再放手一次比比看。</p>'}}};
+
+/* ───── 第 7 關：槓桿，左右各「塊數 × 格數」 ───── */
+L.l7={a:0,init(){const on=()=>{this.touch=1;this.info()},s=(l,v,m,f)=>slider('s7',{label:l,min:1,max:m,v,ticks:[...Array(m).keys()].map(i=>i+1),fmt:(x,t)=>t?x:x+f,on});
+  this.s=[s('左邊掛幾塊積木',4,6,' 塊'),s('左邊離中間幾格',3,7,' 格'),s('右邊掛幾塊積木',2,6,' 塊'),s('右邊離中間幾格',3,7,' 格')];this.info();this.a=this.g;this.draw()},
+ info(){const [a,b,c,d]=this.s.map(x=>x.v),l=a*b,r=c*d;this.g=Math.max(-13,Math.min(13,(r-l)*2.2));if(r!=l&&Math.abs(this.g)<4)this.g=4*Math.sign(this.g);
+  $('t7').innerHTML=`<p>左 ${a} 塊 × ${b} 格 = <b>${l}</b>　右 ${c} 塊 × ${d} 格 = <b>${r}</b></p><p class="big ${l==r?'good':''}">${l==r?'平衡了！':l>r?'左邊往下沉':'右邊往下沉'}</p>`+(l==r&&a!=c?'<p>輕的那邊離中間比較遠，就能撐住重的。</p>':'');if(l==r&&a==4&&c==2)G.l7.tell()},
+ draw(){const [n1,d1,n2,d2]=this.s.map(x=>x.v),t=this.a*T/360;let g='';
+  // 支架
+  g+=`<path d="M-14 0H14L44 296H-44Z" fill="#1c8a4a" stroke="#0e4a27" stroke-width="2"/><rect x="-90" y="290" width="180" height="18" fill="#1c8a4a" stroke="#0e4a27" stroke-width="2"/>`+[-4,-3,-2,-1,1,2,3].map(i=>i>-2&&i<1?'':`<rect x="${i*22+(i<0?0:0)}" y="282" width="16" height="8" fill="#1c8a4a" stroke="#0e4a27"/>`).join('');
+  let u='';for(let i=-7;i<=7;i++)if(i)u+=txt(i*S,-30,Math.abs(i),17,Math.abs(i)==(i<0?d1:d2)?'style="fill:var(--red)"':'');
+  const st=(n,x,c)=>{const X=Math.cos(t)*x*S,Y=Math.sin(t)*x*S;let q=`<path d="M${fx(X)} ${fx(Y)}V${fx(Y+46)}" stroke="#8a5a2b" stroke-width="4"/><g transform="translate(${fx(X)} ${fx(Y+46)})">`;
+    for(let i=0;i<n;i++)q+=`<rect x="-20" y="${i*28}" width="12" height="7" fill="${c}" stroke="${shade(c,.55)}"/><rect x="8" y="${i*28}" width="12" height="7" fill="${c}" stroke="${shade(c,.55)}"/><rect x="-26" y="${i*28+7}" width="52" height="21" rx="1.500" fill="${c}" stroke="${shade(c,.55)}" stroke-width="1.5"/>`;return q+'</g>'};
+  const pin=(x,c='#3a414c')=>`<circle cx="${x*S}" r="13" fill="${c}" stroke="#14181f"/><circle cx="${x*S}" r="5" fill="#14181f"/>`;
+  g+=`<g transform="rotate(${fx(this.a)})">${beamF(-7,0,15)}${u}${pin(0,'#f2b705')}</g>`+st(n1,-d1,'#0a56b8')+st(n2,d2,'#d3202a')+`<g transform="rotate(${fx(this.a)})">${pin(-d1)}${pin(d2)}</g>`;$('v7').innerHTML=g;this.k=[n1,d1,n2,d2]+''},
+ tick(t){const k=this.s.map(x=>x.v)+'';if(Math.abs(this.g-this.a)>.05||k!=this.k){this.a+=(this.g-this.a)*Math.min(1,calm?1:t*5);this.draw()}}};
+
+/* ───── 第 8 關：自由孔板。只有距離剛好等於半徑和才會咬合 ───── */
+L.l8={run:!calm,ph:0,tool:24,h:[],msg:'',init(){
+  this.g=sv.b||[{N:24,x:3,y:4},{N:8,x:5,y:4}];
+  $('k8').innerHTML=SZ.map(N=>`<button class="alt tool" data-t="${N}">${N} 齒</button>`).join('')+'<button class="alt tool" data-t="0">拿走</button>';
+  $('k8').onclick=e=>{const b=e.target.closest('button');if(b){this.tool=+b.dataset.t;this.msg=this.tool?`拿著 ${this.tool} 齒，點一個孔放上去。點馬達可以換大小。`:'點一顆齒輪，把它拿走。';this.ui()}};
+  this.sp=slider('s8',{label:'馬達轉多快',min:1,max:6,v:2,ticks:[1,2,3,4,5,6],fmt:(v,t)=>t?v:['','很慢','慢','普通','快','很快','超快'][v],on(){}});
+  $('p8').onclick=()=>{this.run=!this.run;this.ui()};$('u8').onclick=()=>{if(this.h.length){this.g=JSON.parse(this.h.pop());this.msg='回到上一步了。';this.solve()}};
+  $('c8').onclick=()=>{this.push();this.g=this.g.slice(0,1);this.msg='清空了，只留下馬達。';this.solve()};
+  $('v8').onclick=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('v8').getScreenCTM().inverse());this.tap(Math.round(p.x/S),Math.round(p.y/S),p.x/S,p.y/S)};
+  this.msg='有綠圈的是馬達。試試把 24 齒放在紅色齒輪右邊第 2 個孔。';this.solve()},
+ push(){this.h.push(JSON.stringify(this.g));if(this.h.length>40)this.h.shift()},
+ tap(x,y,fxx,fy){const hit=this.g.map((q,i)=>[Math.hypot(q.x-fxx,q.y-fy)-R(q.N),i]).filter(k=>k[0]<0).sort((a,b)=>a[0]-b[0])[0],N=this.tool;
+  if(!N){if(!hit)this.msg='這裡沒有齒輪。';else if(!hit[1])this.msg='馬達不能拿走，不過可以換大小。';else{this.push();this.g.splice(hit[1],1);this.msg='拿走了。'}return this.solve()}
+  const i=hit?hit[1]:-1;if(hit){x=this.g[i].x;y=this.g[i].y}if(x<0||y<0||x>14||y>8)return;
+  const near=this.g.filter((q,j)=>j!=i&&Math.hypot(q.x-x,q.y-y)<R(q.N)+R(N)-.03);
+  if(near.length){this.msg=`太擠了，${N} 齒會撞到旁邊的 ${near[0].N} 齒。換一個孔，或換小一點的。`;return this.ui()}
+  this.push();if(hit)this.g[i].N=N;else this.g.push({N,x,y});this.solve();const q=this.g[hit?i:this.g.length-1];
+  this.msg=this.jam?'卡住了！這一圈齒輪有人想往左、有人想往右，誰都轉不動。':q.s?(i==0?`馬達換成 ${N} 齒了。`:`咬住了！馬達轉 1 圈，它轉 ${this.fr(q)} 圈，方向${q.s>0?'一樣':'相反'}。`):`沒有碰到別人，所以不會轉。${N} 齒和 ${N==16?'16 齒要隔 2 格':(N==8?'24 齒要隔 2 格':N==24?'8 齒要隔 2 格':'8 齒要隔 3 格')}。`;this.ui()},
+ fr(q){const a=this.g[0].N,b=q.N,g=(m,n)=>n?g(n,m%n):m,d=g(a,b);return b/d==1?a/d:a>b?q1(a/b):`${b/d} 分之 ${a/d}`},
+ solve(){const g=this.g;g.forEach(q=>{q.s=0;q.a=-T/4});g[0].s=1;this.jam=0;const Q=[g[0]];   // 從馬達往外找咬合的齒輪
+  while(Q.length){const p=Q.shift();g.forEach(q=>{if(q==p||Math.abs(Math.hypot(q.x-p.x,q.y-p.y)-R(q.N)-R(p.N))>.03)return;const s=-p.s*p.N/q.N;if(!q.s){q.s=s;q.a=mesh(p.N,p.a,Math.atan2(q.y-p.y,q.x-p.x),q.N);Q.push(q)}else if(Math.abs(q.s-s)>1e-6)this.jam=1})}
+  sv.b=g.map(({N,x,y})=>({N,x,y}));
+  const on=g.filter(q=>q.s),r=on.slice(),ok=!this.jam,m=sv.m||(sv.m={});
+  if(ok){if(r.some(q=>q!=g[0]&&q.s>0))m[0]=1;if(r.some(q=>Math.abs(q.s)>=4.99))m[1]=1;if(r.some(q=>q.x==14&&q.y==0))m[2]=1;if(r.length>=6)m[3]=1;if(r.filter(q=>q.N==16).length>=2)m[4]=1}
+  if([0,1,2,3,4].every(i=>m[i]))win('l8');save();
+  let v='';for(let y=0;y<9;y++)v+=beamF(0,y,15);
+  v+=`<path transform="translate(${14*S} 0)" d="${dd(Array.from({length:10},(_,i)=>[Math.sin(i*T/10)*(i%2?.2:.44),-Math.cos(i*T/10)*(i%2?.2:.44)]))}" fill="#f2b705" stroke="#14181f" stroke-width="1.5"/>`;
+  v+=g.map((q,i)=>gear(q.N,q.x,q.y,q.a,q.N>8?-T/4-q.a:null,q.s?'':'opacity=".6"')).join('')+`<circle cx="${g[0].x*S}" cy="${g[0].y*S}" r="20" fill="none" stroke="#19b35b" stroke-width="6"/>`+(ok?g.map(q=>arrow(q.N,q.x,q.y,Math.sign(q.s))).join(''):'');
+  $('v8').innerHTML=v;this.el=[...$('v8').children].filter(e=>e.tagName=='g'&&e.querySelector('.gr'));this.pos();this.ui()},
+ ui(){[...$('k8').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t==this.tool));$('p8').textContent=this.run?'停下來':'開始轉';$('u8').disabled=!this.h.length;$('t8').innerHTML=`<p class="${this.jam?'bad':''}">${this.msg}</p>`;
+  $('mis').innerHTML=['讓一顆齒輪和馬達轉同一個方向','讓一顆齒輪轉得比馬達快 5 倍','把轉動送到右上角的星星孔','讓 6 顆齒輪一起轉（馬達也算）','找出 16 齒的好朋友，讓兩顆 16 齒一起轉'].map((t,i)=>`<li class="${(sv.m||{})[i]?'d':''}">${t}</li>`).join('')},
+ pos(){this.g.forEach((q,i)=>q.s&&setRot(this.el[i],q.a+this.ph*T*q.s))},
+ tick(t){if(this.run&&!this.jam){this.ph+=t*this.sp.v*.06;this.pos()}}};
+
+/* ───── 每關下半部：用真的樂高做、考考你、說說看 ───── */
+const tri=`<svg viewBox="-95 -100 190 175" aria-label="三顆齒輪互相咬在一起">${(()=>{const h=2*.866;return gear(16,-1,.6,0)+gear(16,1,.6,T/32)+gear(16,0,.6-h,T/64)})()}</svg>`;
+const one=N=>`<svg viewBox="-55 -55 110 110" aria-label="一顆齒輪">${gear(N,0,0,0,-T/4)}</svg>`;
+const st=(n,s)=>{const I=Iso(22);return asm(I,n,s).svg(4)};
+const sh=(x,it=[],a1=3,a0=-.8)=>({x,a0,a1,it});
+const MK={
+ l1:{p:[['brick','有孔積木',1],['axle','十字軸',1],[24,'24 齒齒輪',1],['bush','軸套',2]],s:[[()=>st(5,[sh(1)]),'把十字軸穿過圓孔。轉轉看，很鬆對不對？'],[()=>st(5,[sh(1,[{t:'gear',N:24,y:1.25}])]),'套上齒輪。要轉到對準十字才進得去。'],[()=>st(5,[sh(1,[{t:'gear',N:24,y:1.25},{t:'bush',y:2}])]),'前後都裝軸套。留一點點縫，才轉得順。']],say:'為什麼積木的孔要做成圓的，齒輪的洞要做成十字的？'},
+ l2:{p:[['brick','有孔積木',1],[8,'8 齒齒輪',1],[24,'24 齒齒輪',1],[40,'40 齒齒輪',1],['axle','十字軸',2],['bush','軸套',4]],s:[[()=>st(6,[sh(0),sh(2)]),'插兩根十字軸，隔 2 格。'],[()=>st(6,[sh(0,[{t:'gear',N:8,y:1.25}]),sh(2,[{t:'gear',N:24,y:1.25}])]),'裝上 8 齒和 24 齒，在大齒輪上貼貼紙。轉小齒輪，數圈數。'],[()=>st(7,[sh(0,[{t:'gear',N:8,y:1.25}]),sh(3,[{t:'gear',N:40,y:1.25}])]),'換成 40 齒，要改成隔 3 格。先猜要轉幾圈，再數。']],say:'為什麼小齒輪要轉 3 圈，大齒輪才轉 1 圈？'},
+ l3:{p:[['brick','有孔積木',1],[24,'24 齒齒輪',2],[8,'8 齒齒輪',1],['axle','十字軸',3],['bush','軸套',6]],s:[[()=>st(7,[sh(0),sh(2),sh(4)]),'插三根十字軸，每根隔 2 格。'],[()=>st(7,[sh(0,[{t:'gear',N:24,y:1.25}]),sh(2,[{t:'gear',N:8,y:1.25,ph:T/16}]),sh(4)]),'先裝 24 齒和 8 齒，看它們往哪邊轉。'],[()=>st(7,[sh(0,[{t:'gear',N:24,y:1.25}]),sh(2,[{t:'gear',N:8,y:1.25,ph:T/16}]),sh(4,[{t:'gear',N:24,y:1.25}])]),'再裝第三顆。在紙條上畫箭頭，貼在每顆旁邊。']],say:'如果有 10 顆齒輪排一排，第 10 顆往哪邊轉？你怎麼知道的？'},
+ l4:{p:[['brick','有孔積木',2],[24,'24 齒齒輪',2],[8,'8 齒齒輪',2],['axle','十字軸',3],['bush','軸套',6]],s:[[()=>st(7,[sh(0,[{t:'gear',N:24,y:1.25}],2.4),sh(2,[{t:'gear',N:8,y:1.25,ph:T/16}],4)]),'第一層：24 齒推 8 齒，隔 2 格。中間那根軸要長一點。'],[()=>st(7,[sh(0,[{t:'gear',N:24,y:1.25}],2.4),sh(2,[{t:'gear',N:8,y:1.25,ph:T/16},{t:'gear',N:24,y:2.05}],4)]),'在中間那根軸的 8 齒前面，再裝一顆 24 齒。'],[()=>st(7,[sh(0,[{t:'gear',N:24,y:1.25}],2.4),sh(2,[{t:'gear',N:8,y:1.25,ph:T/16},{t:'gear',N:24,y:2.05}],4),sh(4,[{t:'gear',N:8,y:2.05,ph:T/16}],4)]),'第二層的 8 齒對準前面那顆 24 齒。轉第一顆，看最後一顆飛快地轉。']],x:'軸會晃的話，把另一根有孔積木裝在前面，把三根軸夾在中間。',say:'為什麼疊越多層，轉起來越重？'},
+ l5:{p:[['crown','24 齒冠狀齒輪',1],[8,'8 齒齒輪',1],['axle','十字軸',2],['brick','有孔積木',4],['bush','軸套',4]],t:['用積木搭一個架子，讓一根軸直直站著，可以轉。','在直的軸上裝冠狀齒輪，牙齒朝下。','把 8 齒裝在橫的軸上，推到冠狀齒輪的牙齒下面，讓它們剛好咬住。','用紙剪四匹馬，貼在冠狀齒輪上面，轉把手。'],x:'架子比較難，可以請大人先扶著。',say:'家裡有什麼東西，也是這樣讓轉動轉彎？打蛋器可以找找看。'},
+ l6:{p:[['worm','蝸桿',1],[24,'24 齒齒輪',1],[8,'8 齒齒輪',1],['axle','十字軸',2],['brick','有孔積木',4],['rope','細繩',1],['cup','紙杯和硬幣',1]],t:['把 24 齒裝在軸上，繩子綁在同一根軸上，下面吊紙杯。','蝸桿穿在另一根軸上，橫放在 24 齒上方，兩根軸隔 2 格。','轉蝸桿，看紙杯慢慢上升。放手，看它會不會掉。','把蝸桿換成 8 齒，方向轉成和 24 齒平行，再放手一次。'],x:'先吊空杯，順利以後再加硬幣。',say:'電梯和吊車如果一放手就掉下來會怎樣？蝸桿可以幫什麼忙？'},
+ l7:{p:[['beam','15 孔橫桿',1],['pin','插銷',3],['brick','積木（當重物）',8],['rope','細繩',2]],t:['把橫桿正中間的第 8 個孔，用插銷裝在架子上，要能輕鬆擺動。','先不掛東西，看它是不是平的。','左邊離中間 2 格的地方掛 6 塊積木。','右邊只能掛 2 塊。找出掛在第幾格會平衡。'],x:'積木要用一樣大的，才能用塊數來比。',say:'翹翹板上，大人和小孩要怎麼坐才會平衡？'}};
+const QZ={
+ l1:[['數一數，這顆齒輪有幾顆牙？',['12','16','24'],1,'從貼紙開始數，轉一圈回到貼紙就停。',one(16)],['哪一種洞會卡住軸，讓它們一起轉？',['圓形','十字形'],1,'想想十字軸放進圓孔，會怎樣？'],['有孔積木上面有 8 顆顆粒，側面會有幾個孔？',['7','8','9'],0,'孔在兩顆顆粒的中間。看看圖鑑裡 6 顆粒的有幾個孔。']],
+ l2:[['8 齒推 40 齒。40 齒轉 1 圈，8 齒要轉幾圈？',['3 圈','4 圈','5 圈'],2,'40 裡面有幾個 8？'],['24 齒轉 2 圈，旁邊的 8 齒轉幾圈？',['2 圈','6 圈','8 圈'],1,'24 齒轉 1 圈，8 齒轉 3 圈。那 2 圈呢？'],['8 齒和 24 齒要隔幾格，才會剛好咬住？',['1 格','2 格','3 格'],1,'回到上面看尺，左邊選 8 齒，右邊選 24 齒。']],
+ l3:[['4 顆齒輪排一排，第 1 顆順時針，第 4 顆呢？',['順時針','逆時針'],1,'順、逆、順，再來呢？'],['第 1 顆和第 3 顆都是 24 齒，中間換成 8 齒。第 3 顆會變快嗎？',['變快','變慢','一樣快'],2,'把中間齒輪的拉桿換大小，看圈數有沒有變。'],['三顆齒輪兩兩都咬在一起，會怎樣？',['都順時針','轉得超快','卡住不動'],2,'第 1 顆順，第 2 顆逆，第 3 顆要和這兩顆都相反，做得到嗎？',tri]],
+ l4:[['疊三層，每層 3 倍，一共變快幾倍？',['9 倍','12 倍','27 倍'],2,'3 × 3 × 3 是多少？'],['改用 40 齒推 8 齒，一層變快幾倍？',['4 倍','5 倍','8 倍'],1,'40 裡面有幾個 8？'],['想變快，手要轉哪一顆？',['大齒輪','小齒輪'],0,'大齒輪轉一圈，推出去的牙齒比較多。']],
+ l5:[['冠狀齒輪最特別的地方是什麼？',['牙齒朝側面','沒有牙齒','特別重'],0,'看看圖鑑裡的皇冠。'],['把手換成 16 齒，要讓木馬轉 2 圈，把手轉幾圈？',['2 圈','3 圈','6 圈'],1,'木馬轉 2 圈要推 48 顆牙。48 裡面有幾個 16？'],['想讓木馬轉快一點，把手上的齒輪要換哪一種？',['牙齒多的','牙齒少的'],0,'用拉桿換 24 齒試試看。']],
+ l6:[['蝸桿轉 1 圈，會推幾顆牙？',['1 顆','8 顆','24 顆'],0,'看著蝸桿轉 1 圈，24 齒只動了一點點。'],['蝸桿推 40 齒，40 齒轉 1 圈，蝸桿要轉幾圈？',['5 圈','24 圈','40 圈'],2,'一圈推一顆牙，要推幾顆？'],['哪一種機器最需要蝸桿？',['要轉很快的陀螺','要停住不掉的吊車'],1,'蝸桿很慢，可是放手不會倒轉。']],
+ l7:[['左邊 6 塊掛在第 2 格。右邊 3 塊要掛第幾格？',['2','4','6'],1,'6 × 2 = 12，3 乘以多少是 12？'],['右邊只剩 2 塊，要掛第幾格才能撐住同樣的左邊？',['3','5','6'],2,'2 乘以多少是 12？'],['想用小力氣撐起重物，手要離中間的支點多遠？',['越近越好','越遠越好'],1,'看看輕的那邊，要掛在遠的還是近的地方。']]};
+const pk=k=>typeof k=='number'?pic.g(k):pic[k]();
+Object.keys(MK).forEach(id=>{const m=MK[id],e=document.createElement('div');
+  e.innerHTML=`<div class="band"><div class="in"><h2>用真的樂高做</h2><div class="make"><div><h3>準備這些</h3><ul class="pl">${m.p.map(([k,n,c])=>`<li>${pk(k)}<span>${n}</span><b>${c} 個</b></li>`).join('')}</ul></div>
+   <div><h3>照順序做</h3>${m.s?`<div class="steps">${m.s.map(([f,t],i)=>`<div>${f()}<p><b>${i+1}.</b> ${t}</p></div>`).join('')}</div>`:`<ol class="st">${m.t.map(t=>`<li>${t}</li>`).join('')}</ol>`}${m.x?`<p>${m.x}</p>`:''}<h3>說說看</h3><p>${m.say}</p></div></div></div></div>
+   <div class="band soft"><div class="in"><h2>考考你</h2><div class="qz">${QZ[id].map((q,i)=>`<div data-q="${i}">${q[4]||''}<h3>${q[0]}</h3><div class="o">${q[1].map((o,j)=>`<button data-j="${j}">${o}</button>`).join('')}</div><div class="m" role="status"></div></div>`).join('')}</div><div class="row"><b class="good" id="w${id}" role="status"></b></div></div></div>`;
+  $(id).append(...e.children);const ok={};
+  $(id).querySelector('.qz').onclick=v=>{const b=v.target.closest('button');if(!b)return;const w=b.closest('[data-q]'),i=+w.dataset.q,q=QZ[id][i],r=w.querySelector('.m');if(ok[i])return;
+   if(+b.dataset.j==q[2]){ok[i]=1;b.className='y';r.className='m good';r.textContent='答對了！'}else{b.className='n';r.className='m';r.textContent=q[3]}
+   if(Object.keys(ok).length==QZ[id].length){win(id);$('w'+id).textContent='三題都對，得到一塊積木！'}}});
+
+/* ───── 切換關卡與動畫迴圈（只跑目前那一關） ───── */
+hero();home();let cur='home';const ready={};
+const route=()=>{const h=location.hash.slice(1);cur=h=='home'||L[h]?h:'home';document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=cur);
+  if(L[cur]&&!ready[cur]){ready[cur]=1;L[cur].init()}
+  document.querySelectorAll('nav a').forEach(a=>{const y=a.hash=='#'+cur;y?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(y)$('nav').scrollLeft=a.offsetLeft-60});scrollTo(0,0)};
+addEventListener('hashchange',route);route();
+let last=0;const loop=n=>{const t=Math.min(.05,(n-last)/1000);last=n;if(ready[cur]&&L[cur].tick)L[cur].tick(t);requestAnimationFrame(loop)};requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
