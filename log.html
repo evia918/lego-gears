@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>玩完記一下</title>
+<meta name="claude:search" content="給國小學生玩完活動後自己填的興趣觀察紀錄。一次一題，點積木按鈕選答案，再用錄音說說發現了什麼，不用打字。每記一次得到一塊積木。爸媽頁可以聽錄音、補兩個觀察、看各領域的統計並備份。黃底積木風格。又稱興趣觀察表、學習日誌。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14181f);--ink:light-dark(#14181f,#f2f3f5);--soft:light-dark(#f1f2f4,#222833);--line:light-dark(#c9cdd4,#434b59);--yel:light-dark(#ffd21f,#3f3200);--card:light-dark(#fff,#2b3340);--red:light-dark(#c8141b,#ff8b8b);--bar:light-dark(#0a56b8,#7db4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+button,.btn{font:inherit;font-weight:500;min-height:48px;border-radius:10px;border:2px solid var(--ink);background:var(--card);color:var(--ink);padding:8px 18px;cursor:pointer;touch-action:manipulation;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+button:disabled{opacity:.5}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px}h1:focus-visible{outline:0}
+h1,h2,p{margin:0}h1{font-size:clamp(30px,5vw,48px);line-height:1.2;font-weight:800;outline:0}h2{font-size:clamp(24px,3.4vw,32px);line-height:1.3;font-weight:800}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+/* 孩子的畫面：一次一題，佔滿整個螢幕 */
+#kid{background:var(--yel);min-height:100vh;min-height:100dvh;padding:16px max(4vw,16px) 24px;display:flex;flex-direction:column}
+#kid>header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.dots{display:flex;gap:10px}.dots i{width:24px;height:24px;border-radius:50%;border:3px solid var(--ink)}.dots i.on{background:var(--ink)}
+.side{width:104px;flex:none}.side:last-child{text-align:right}.side button{padding:8px 12px}
+.quiet{border-color:transparent;background:transparent;font-size:16px}
+#stage{flex:1;width:100%;max-width:1040px;margin:auto;display:flex;flex-direction:column;justify-content:center;gap:clamp(20px,4vh,40px);padding:16px 0}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.ask button{flex:none}@media(max-width:600px){.ask{flex-direction:column;align-items:flex-start;gap:10px}}.ask svg{width:26px;height:26px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 22px;padding-top:14px}
+.opts.six{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:600px){.opts,.opts.six{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 14px}}
+/* 每個選項是一塊積木，上緣的顆粒用漸層畫 */
+.brick{position:relative;border:0;background:var(--c);color:#fff;min-height:clamp(118px,21vh,190px);border-radius:8px;flex-direction:column;gap:8px;font-size:clamp(20px,2.7vw,27px);line-height:1.25;font-weight:800;padding:16px 10px;box-shadow:inset 0 -8px 0 #0003}
+.brick::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:14px;background:linear-gradient(90deg,transparent 22%,var(--c) 22% 78%,transparent 78%) 0/25% 100%}
+.brick svg{width:clamp(50px,8.5vh,80px);height:clamp(50px,8.5vh,80px);flex:none}
+.brick:active{transform:translateY(4px)}.brick.pick{outline:6px solid var(--ink);outline-offset:4px}
+/* 錄音 */
+.talk{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+.tip{font-size:clamp(19px,2.4vw,23px);font-weight:500}
+#mic{width:190px;height:190px;border-radius:50%;border:0;background:#c8141b;color:#fff;flex-direction:column;font-size:22px;font-weight:800;gap:6px;box-shadow:0 0 0 calc(10px + var(--v,0)*34px) #c8141b33}
+#mic svg{width:74px;height:74px}
+.time{width:min(460px,100%);height:20px;border-radius:10px;background:var(--card);border:3px solid var(--ink);overflow:hidden}.time i{display:block;height:100%;width:0;background:#c8141b}
+.big{min-height:64px;font-size:21px;font-weight:800;padding:10px 26px}.go{background:#0a56b8;border-color:#0a56b8;color:#fff}
+.msg{font-weight:500;min-height:1.6em}
+/* 積木牆 */
+.wall{display:flex;flex-wrap:wrap-reverse;align-content:flex-start;width:min(640px,100%);margin:0 auto;padding-top:14px;border-bottom:12px solid var(--ink)}
+.wall i{position:relative;width:12.5%;height:38px;background:var(--c);border:1px solid #0005;border-width:0 1px 2px;margin-top:10px}
+.wall i::before{content:"";position:absolute;inset:-10px 0 auto;height:10px;background:linear-gradient(90deg,transparent 22%,var(--c) 22% 78%,transparent 78%) 0/50% 100%}
+.wall i.new{animation:drop .7s cubic-bezier(.4,0,.6,1)}@keyframes drop{from{transform:translateY(-320px)}80%{transform:none}90%{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.wall i.new{animation:none}#mic{box-shadow:none}}
+
+/* 爸媽頁 */
+.band{padding:clamp(20px,3.4vw,40px) max(4vw,16px)}.in{max-width:1040px;margin:auto}.band p{max-width:40em}
+.yel{background:var(--yel)}.soft{background:var(--soft)}
+.sum{display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr));gap:8px 24px;padding:16px 0;border-top:1px solid var(--line);align-items:start}
+.sum b{font-size:20px;display:block;line-height:1.3}.sum small{font-size:15px;display:block}
+.trk{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px}.trk i{display:block;height:100%;background:var(--bar)}
+@media(max-width:700px){.sum{grid-template-columns:minmax(0,1fr)}}
+.rec{border-top:1px solid var(--line);padding:18px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px 32px}
+@media(max-width:760px){.rec{grid-template-columns:minmax(0,1fr)}}
+.rec h3{margin:0 0 4px;font-size:20px;line-height:1.4}.rec h3 i{display:inline-block;width:22px;height:16px;border-radius:3px;background:var(--c);margin-right:10px}
+.rec p{font-size:16px}.rec audio{width:100%;margin-top:8px}
+.rec button{font-size:16px;min-height:44px;padding:4px 14px}.rec button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.rec .row{gap:8px;margin:4px 0 12px}.del{color:var(--red);border-color:var(--red)}
+ul{margin:8px 0 0;padding-left:1.2em;max-width:40em}
+textarea{width:100%;font:16px/1.6 inherit;padding:10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="kid">
+ <header><div class="side"><button id="back" type="button">上一題</button></div><div class="dots" id="dots" role="img"></div><div class="side"><button class="quiet" id="toP" type="button">給爸媽</button></div></header>
+ <main id="stage"></main>
+</div>
+<div id="par" hidden></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const inClaude=!!window.claude;                       // 在 Claude 預覽頁裡不能下載檔案
+
+/* ───── 圖示：24×24，線條跟著文字顏色 ───── */
+const ic=(p,f)=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="${f?0:2}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const gearPath=(()=>{const n=10,p=[];for(let i=0;i<n;i++)for(const [o,r] of [[-.3,8.2],[-.16,10.8],[.16,10.8],[.3,8.2]]){const a=(i+o)*Math.PI*2/n;p.push((12+Math.cos(a)*r).toFixed(2)+' '+(12+Math.sin(a)*r).toFixed(2))}return 'M'+p.join('L')+'Z'})();
+const blocks=n=>ic(Array.from({length:n},(_,i)=>{const y=18-i*5.2;return `<rect x="4" y="${y}" width="16" height="4.2" rx=".5"/><rect x="6" y="${y-1}" width="3" height="1"/><rect x="15" y="${y-1}" width="3" height="1"/>`}).join(''),1);
+const I={
+ gear:ic(`<path d="${gearPath}"/><path d="M12 8.500v7M8.500 12h7" stroke-width="3"/>`),
+ brick:ic('<path d="M2 9h20v10H2zM5 9V6h4v3M15 9V6h4v3"/>'),
+ code:ic('<path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/>'),
+ story:ic('<path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1zM12 6v14"/>'),
+ nature:ic('<path d="M4 20C4 9 10 4 21 3c0 11-5 16-14 15M4 20c2-5 5-8 10-10"/>'),
+ other:ic('<path d="M12 2.500l2.900 6 6.600.9-4.800 4.600 1.200 6.500-5.900-3.200-5.900 3.200 1.200-6.500L2.500 9.400l6.600-.9z"/>'),
+ now:ic('<path d="M6 3l15 9-15 9z"/>',1),
+ sun:ic('<circle cx="12" cy="12" r="4.500"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300L19 19M19 5l-1.700 1.700M6.700 17.300L5 19"/>'),
+ cal:ic('<path d="M3 5h18v16H3zM3 10h18M8 2.500V6M16 2.500V6M7.500 14h.1M12 14h.1M16.500 14h.1M7.500 17.500h.1M12 17.500h.1"/>'),
+ swap:ic('<path d="M3 8h17l-4.500-4.500M21 16H4l4.500 4.500"/>'),
+ smooth:ic('<path d="M3 17c5 0 5-10 10-10h8M17 3l4 4-4 4"/>'),
+ mic:ic('<rect x="8.500" y="2" width="7" height="12" rx="3.500"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/>'),
+ stop:ic('<rect x="5" y="5" width="14" height="14" rx="2"/>',1),
+ ear:ic('<path d="M3 9v6h4l5 4V5L7 9zM16 9a4 4 0 0 1 0 6M18.500 6a8 8 0 0 1 0 12"/>')};
+
+/* ───── 題目內容：要改題目改這裡。k 是存檔代號，不要更動 ───── */
+const TOPIC=[
+ {k:'gear',n:'樂高齒輪',c:'#c8141b',q:['今天哪一顆齒輪轉得最快？為什麼是它？','兩顆齒輪咬在一起，會往哪邊轉？','今天做的東西，是怎麼動起來的？','如果換一顆大一點的齒輪，會變怎樣？','今天哪個地方和你猜的不一樣？']},
+ {k:'brick',n:'其他積木',c:'#0a56b8',q:['今天做了什麼？哪個地方最厲害？','怎麼讓它站得穩、不會倒？','如果要再改一個地方，你會改哪裡？']},
+ {k:'code',n:'寫程式',c:'#6b3fa0',q:['今天你叫電腦做什麼？它怎麼知道要做？','有沒有哪裡跟你想的不一樣？後來怎麼了？','如果要再加一個功能，你會加什麼？']},
+ {k:'story',n:'編故事',c:'#b0480a',q:['故事裡的主角遇到什麼事？','主角為什麼要那樣做？','接下來會發生什麼事？']},
+ {k:'nature',n:'看大自然',c:'#0b7a3b',q:['今天看到什麼？它長什麼樣子？','你覺得它為什麼會長這樣？','有什麼是你還想知道的？']},
+ {k:'other',n:'別的',c:'#3d4654',q:['今天玩了什麼？最好玩的是哪裡？','你發現了什麼？','要教別人玩，你會先說什麼？']}];
+const WANT=[['現在就想',I.now],['明天想玩',I.sun],['過幾天再玩',I.cal],['想換別的',I.swap]];
+const TRY=[['今天沒卡住',I.smooth],['試了 1 次',blocks(1)],['試了 2、3 次',blocks(2)],['試了好多次',blocks(4)]];
+const WHO=['孩子自己想玩','大人提議的'],EXP=['還說不清楚','說得出怎麼做','說得出為什麼'];
+const topic=k=>TOPIC.find(t=>t.k==k)||TOPIC[5];
+
+/* ───── 儲存：IndexedDB，紀錄和錄音分開放。打不開時只暫存在記憶體 ───── */
+const mem={rec:new Map,aud:new Map};let dbP=new Promise(ok=>{try{const r=indexedDB.open('interest-log',1);
+  r.onupgradeneeded=()=>{r.result.createObjectStore('rec',{keyPath:'id'});r.result.createObjectStore('aud',{keyPath:'id'})};
+  r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}catch(e){ok(null)}});
+const tx=async(mode,fn)=>{const d=await dbP;return new Promise((ok,no)=>{const t=d.transaction(['rec','aud'],mode);let r=fn(t);t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)})};
+const all=async s=>await dbP?tx('readonly',t=>t.objectStore(s).getAll()):[...mem[s].values()];
+const put=async(rec,aud)=>{if(!await dbP){mem.rec.set(rec.id,rec);aud&&mem.aud.set(aud.id,aud);return}
+  await tx('readwrite',t=>{t.objectStore('rec').put(rec);aud&&t.objectStore('aud').put(aud)})};
+const del=async id=>{if(!await dbP){mem.rec.delete(id);mem.aud.delete(id);return}await tx('readwrite',t=>{t.objectStore('rec').delete(id);t.objectStore('aud').delete(id)})};
+
+/* ───── 孩子填寫流程：step 0 主題、1 還想玩嗎、2 卡住、3 說說看、4 完成 ───── */
+let st,rec=null,take=null,run=0;                       // rec 錄音中；take 錄好的聲音；run 讓過期的非同步動作失效
+const fresh=()=>({step:0,at:Date.now()});
+const keep=()=>{try{st.step>0&&st.step<4?sessionStorage.setItem('log-draft',JSON.stringify(st)):sessionStorage.removeItem('log-draft')}catch(e){}};
+const pickQ=()=>{const q=topic(st.topic).q;let n;do n=Math.floor(Math.random()*q.length);while(q.length>1&&q[n]==st.q);st.q=q[n]};
+const dropRec=()=>{run++;if(rec){rec.off=1;clearInterval(rec.tm);rec.stream.getTracks().forEach(t=>t.stop());rec.ac&&rec.ac.close();try{rec.mr.stop()}catch(e){}rec=null}if(take){take.au.pause();URL.revokeObjectURL(take.url);take=null}hush()};
+const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
+const say=t=>{try{hush();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=.95;const v=speechSynthesis.getVoices();u.voice=v.find(x=>/zh[-_]TW/i.test(x.lang))||v.find(x=>/^zh/i.test(x.lang))||null;speechSynthesis.speak(u)}catch(e){}};
+const ask=(t,x)=>`<div class="ask"><h1 tabindex="-1">${t}</h1>${window.speechSynthesis?`<button type="button" data-say="${esc(x||t)}">${I.ear}唸給我聽</button>`:''}</div>`;
+const bricks=(key,list,c,cls='')=>`<div class="opts ${cls}">${list.map(([v,n,g,k])=>`<button type="button" class="brick${st[key]===v?' pick':''}" style="--c:${k||c}" data-k="${key}" data-v="${v}">${g}<span>${n}</span></button>`).join('')}</div>`;
+const draw=()=>{dropRec();lock=0;keep();const s=st.step,S=$('stage');
+  $('back').hidden=s<1||s>3;$('dots').hidden=s>3;$('dots').innerHTML=[0,1,2,3].map(i=>`<i class="${i<=s?'on':''}"></i>`).join('');$('dots').setAttribute('aria-label',`第 ${s+1} 題，共 4 題`);
+  if(s==0)S.innerHTML=ask('今天玩了什麼？','今天玩了什麼？'+TOPIC.map(t=>t.n).join('、'))+bricks('topic',TOPIC.map(t=>[t.k,t.n,I[t.k],t.c]),'','six');
+  if(s==1)S.innerHTML=ask('還想再玩嗎？','還想再玩嗎？'+WANT.map(t=>t[0]).join('、'))+bricks('want',WANT.map((w,i)=>[i,...w]),'#0a56b8');
+  if(s==2)S.innerHTML=ask('卡住的時候，你試了幾次？','卡住的時候，你試了幾次？'+TRY.map(t=>t[0]).join('、'))+bricks('tries',TRY.map((w,i)=>[i,...w]),'#c8141b');
+  if(s==3)talk();
+  if(s==4)done();
+  const h=S.querySelector('h1');h&&h.focus({preventScroll:true});scrollTo(0,0)};
+let lock=0;
+const talk=()=>{if(!st.q)pickQ();const can=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+  $('stage').innerHTML=ask(esc(st.q))+`<div class="talk">${can?`<p class="tip" id="tip">可以這樣開頭：「我發現……」</p><button type="button" id="mic">${I.mic}<span>按一下開始說</span></button><div class="time" id="time" hidden><i></i></div>`:''}
+   <div class="row" id="after" hidden><button type="button" class="big" data-a="play">聽聽看</button><button type="button" class="big" data-a="redo">重說一次</button><button type="button" class="big go" data-a="rec">就用這個</button></div>
+   <p class="msg" id="msg" role="status">${can?'':'這裡不能錄音，直接說給大人聽就好。'}</p>
+   <div class="row" id="alt"><button type="button" data-a="q">換一題</button><button type="button" data-a="said">我說給大人聽了</button><button type="button" data-a="skip">今天先不說</button></div></div>`};
+const LIM=60;                                          // 錄音上限（秒）
+const micOn=async()=>{const my=++run;hush();$('mic').disabled=true;$('msg').textContent='';let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){if(my!=run)return;$('mic').hidden=$('tip').hidden=true;$('msg').textContent='麥克風沒有打開。直接說給大人聽，再按下面的按鈕。';return}
+  if(my!=run){stream.getTracks().forEach(t=>t.stop());return}
+  let mr;try{const m=['audio/mp4','audio/webm'].find(t=>MediaRecorder.isTypeSupported(t));mr=new MediaRecorder(stream,m?{mimeType:m,audioBitsPerSecond:48000}:{})}catch(e){mr=new MediaRecorder(stream)}
+  const r=rec={mr,stream,ch:[],t0:Date.now()};
+  mr.ondataavailable=e=>e.data.size&&r.ch.push(e.data);
+  mr.onstop=()=>{if(r.off)return;rec=null;clearInterval(r.tm);stream.getTracks().forEach(t=>t.stop());r.ac&&r.ac.close();
+    const b=new Blob(r.ch,{type:mr.mimeType||'audio/mp4'});$('time').hidden=true;
+    if(!b.size||Date.now()-r.t0<700){micIdle('太短了，再按一次，慢慢說。');return}
+    const url=URL.createObjectURL(b);take={b,url,au:new Audio(url),s:Math.round((Date.now()-r.t0)/1000)};
+    $('mic').hidden=$('tip').hidden=true;$('after').hidden=false;$('alt').hidden=true;$('msg').textContent='錄好了。'};
+  mr.start(1000);
+  try{r.ac=new(window.AudioContext||webkitAudioContext);r.an=r.ac.createAnalyser();r.an.fftSize=256;r.ac.createMediaStreamSource(stream).connect(r.an);r.buf=new Uint8Array(128)}catch(e){r.an=null}
+  $('mic').disabled=false;$('mic').innerHTML=I.stop+'<span>說完了按這裡</span>';$('time').hidden=false;$('alt').hidden=true;$('msg').textContent='正在聽你說。';
+  r.tm=setInterval(()=>{const s=(Date.now()-r.t0)/1000;$('time').firstChild.style.width=Math.min(100,s/LIM*100)+'%';
+    if(r.an){r.an.getByteFrequencyData(r.buf);$('mic').style.setProperty('--v',Math.min(1,r.buf.reduce((a,b)=>a+b,0)/128/90).toFixed(2))}  // 紅圈跟著音量變大，讓他知道有聽到
+    if(s>=LIM&&mr.state=='recording')mr.stop()},100)};
+const micIdle=m=>{$('mic').hidden=$('tip').hidden=false;$('mic').disabled=false;$('mic').style.removeProperty('--v');$('mic').innerHTML=I.mic+'<span>按一下開始說</span>';$('time').firstChild.style.width=0;$('after').hidden=true;$('alt').hidden=false;$('msg').textContent=m||''};
+const finish=async how=>{if(lock)return;lock=1;const id=Date.now(),r={id,topic:st.topic,want:st.want,tries:st.tries,tell:how,q:how=='skip'?'':st.q,who:null,ex:null};
+  try{const a=how=='rec'?{id,mime:take.b.type,buf:await take.b.arrayBuffer()}:null;await put(r,a);if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});st.step=4;draw()}
+  catch(e){lock=0;$('msg').textContent='沒有存成功，請再按一次。還是不行就找大人看看。'}};
+const done=async()=>{const S=$('stage');const l=(await all('rec')).sort((a,b)=>a.id-b.id);if(st.step!=4)return;const show=l.slice(-48);  // 牆上最多放 48 塊
+  S.innerHTML=`<div class="talk"><h1 tabindex="-1">得到一塊積木！</h1><div class="wall" role="img" aria-label="積木牆，共 ${l.length} 塊">${show.map((r,i)=>`<i style="--c:${topic(r.topic).c}" class="${i==show.length-1?'new':''}"></i>`).join('')}</div>
+   <p class="tip">你的牆上有 ${l.length} 塊積木。記好了，可以去玩了。</p>${await dbP?'':'<p class="msg">這個瀏覽器不能存檔，關掉頁面紀錄就會消失。</p>'}<div class="row"><a class="btn big" href="https://evia918.github.io/lego-gears/">去玩齒輪</a><button type="button" class="big" data-a="new">再記一個</button></div></div>`;S.querySelector('h1').focus({preventScroll:true})};
+$('stage').onclick=e=>{const b=e.target.closest('button');if(!b||lock)return;const d=b.dataset;
+  if(d.say!==undefined&&!rec)return say(d.say);
+  if(d.k){lock=1;hush();const v=d.k=='topic'?d.v:+d.v;if(d.k=='topic'&&st.topic!=v)delete st.q;st[d.k]=v;$('stage').querySelectorAll('.brick').forEach(x=>x.classList.toggle('pick',x==b));
+    const n=st.step+1,my=++run;setTimeout(()=>{if(my==run){st.step=n;draw()}},260);return}
+  if(b.id=='mic'){if(rec){if(rec.mr.state=='recording')rec.mr.stop()}else micOn();return}
+  if(d.a=='play'){take.au.currentTime=0;take.au.play().catch(()=>{});return}
+  if(d.a=='redo'){dropRec();micIdle();return}
+  if(d.a=='q'){pickQ();draw();return}
+  if(d.a=='new'){st=fresh();try{history.replaceState(null,'',location.pathname)}catch(x){}draw();return}
+  if(d.a)finish(d.a)};
+$('back').onclick=()=>{st.step--;draw()};
+$('toP').onclick=()=>{location.hash='parent'};
+
+/* ───── 爸媽頁 ───── */
+let urls=[],lim=20;
+const when=id=>new Date(id).toLocaleString('zh-TW',{month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
+const rate=(n,d,t,none)=>`<div><small>${t}</small>${d?`<b>${n} / ${d} 次</b><div class="trk"><i style="width:${n/d*100}%"></i></div>`:`<small>${none}</small>`}</div>`;
+const parent=async()=>{const l=(await all('rec')).sort((a,b)=>b.id-a.id),au=new Map((await all('aud')).map(a=>[a.id,a]));urls.forEach(URL.revokeObjectURL);urls=[];
+  const link=r=>{const a=au.get(r.id);if(!a)return'';const u=URL.createObjectURL(new Blob([a.buf],{type:a.mime}));urls.push(u);return `<audio controls preload="metadata" src="${u}"></audio>`};
+  const seg=(r,k,o)=>`<div class="row">${o.map((n,i)=>`<button type="button" data-id="${r.id}" data-f="${k}" data-v="${i}" aria-pressed="${r[k]===i}">${n}</button>`).join('')}</div>`;
+  $('par').innerHTML=`<div class="band yel"><div class="in"><div class="row" style="justify-content:space-between"><h1 tabindex="-1">爸媽觀察頁</h1><button type="button" data-p="kid">回到孩子的畫面</button></div>
+   <p style="margin-top:10px">${l.length?`目前有 ${l.length} 筆紀錄。聽完錄音後，每筆補兩個點選就好。`:'還沒有紀錄。玩完以後讓孩子自己點，大約 2 分鐘。'}</p></div></div>
+  <div class="band"><div class="in"><h2>各領域的樣子</h2><p>同一個領域累積 5 次以上再看，一兩次的結果看不出興趣。數字用來和他自己的過去比。</p><div style="margin-top:16px">
+   ${TOPIC.map(t=>{const a=l.filter(r=>r.topic==t.k);if(!a.length)return'';const stuck=a.filter(r=>r.tries>0),h=a.filter(r=>r.ex!==null),w=a.filter(r=>r.who!==null);
+     return `<div class="sum"><div><b>${t.n}</b><small>玩了 ${a.length} 次${a.length<5?'，還太少':''}</small>${w.length?`<small>自己想玩 ${w.filter(r=>r.who===0).length} / ${w.length} 次</small>`:''}</div>${rate(a.filter(r=>r.want<2).length,a.length,'現在或明天還想玩','')}${rate(stuck.filter(r=>r.tries==3).length,stuck.length,'卡住時試了好多次','還沒有卡住過')}${rate(h.filter(r=>r.ex==2).length,h.length,'說得出為什麼','還沒補觀察')}</div>`}).join('')||'<p>填過一次就會出現在這裡。</p>'}</div>
+   ${l.length?`<p>還沒試過：${TOPIC.slice(0,5).filter(t=>!l.some(r=>r.topic==t.k)).map(t=>t.n).join('、')||'都試過了'}。</p>`:''}</div></div>
+  ${l.length?`<div class="band soft"><div class="in"><h2>每一次的紀錄</h2><div style="margin-top:12px">${l.slice(0,lim).map(r=>`<div class="rec" style="--c:${topic(r.topic).c}"><div><h3><i></i>${topic(r.topic).n}</h3><p>${when(r.id)}</p><p>${WANT[r.want][0]}，${TRY[r.tries][0]}</p>${r.tell=='skip'?'<p>這次沒有說。</p>':`<p>題目：${esc(r.q)}</p>${link(r)||'<p>直接說給大人聽。</p>'}`}</div>
+   <div><p>今天是誰先說要玩的？</p>${seg(r,'who',WHO)}${r.tell=='skip'?'':`<p>聽起來，他說得怎麼樣？</p>${seg(r,'ex',EXP)}`}<button type="button" data-del="${r.id}">刪除這筆</button></div></div>`).join('')}</div>${l.length>lim?'<button type="button" data-p="more">看更早的紀錄</button>':''}</div></div>`:''}
+  <div class="band"><div class="in"><h2>怎麼用</h2><ul><li>玩完收好積木再填，讓他自己點。題目可以按「唸給我聽」。</li><li>選「想換別的」或「今天先不說」都是有用的紀錄，不用勸他改答案。</li><li>先從齒輪開始。記滿 5 次後，每兩週挑一個沒試過的領域玩玩看。</li><li>這是家庭觀察紀錄，不是測驗，不能用來判定性向。</li></ul></div></div>
+  <div class="band soft"><div class="in"><h2>保存與備份</h2><p>紀錄和錄音只存在這台平板的這個瀏覽器，不會上傳。清除瀏覽資料，或很久沒開，都可能讓紀錄消失，建議每月備份一次。平板上請固定用同一個瀏覽器或同一個主畫面圖示開啟，換了就看不到原本的紀錄。</p>
+   <div class="row" style="margin-top:14px">${inClaude?'':'<button type="button" data-p="save">下載備份（含錄音）</button><button type="button" data-p="load">讀回備份</button>'}<button type="button" data-p="copy">複製文字紀錄</button></div><input type="file" id="file" accept=".json,application/json" hidden><p class="msg" id="pm" role="status"></p><textarea id="txt" rows="6" readonly hidden aria-label="文字紀錄"></textarea></div></div>`};
+const b64=b=>new Promise(ok=>{const f=new FileReader;f.onload=()=>ok(f.result.split(',')[1]||'');f.readAsDataURL(new Blob([b]))});
+const num=(v,m)=>Number.isInteger(v)&&v>=0&&v<=m?v:null;
+$('par').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.f){const r=(await all('rec')).find(x=>x.id==d.id);if(!r)return;r[d.f]=r[d.f]===+d.v?null:+d.v;await put(r);const y=scrollY;await parent();scrollTo(0,y);const n=document.querySelector(`[data-id="${d.id}"][data-f="${d.f}"][data-v="${d.v}"]`);n&&n.focus({preventScroll:true});return}
+  if(d.del){if(!b.classList.contains('del')){b.classList.add('del');b.textContent='再按一次就刪除，不能復原';setTimeout(()=>{if(b.isConnected){b.classList.remove('del');b.textContent='刪除這筆'}},4000);return}await del(+d.del);const y=scrollY;await parent();scrollTo(0,y);return}
+  if(d.p=='kid')location.hash='';
+  if(d.p=='more'){lim+=20;const y=scrollY;await parent();scrollTo(0,y)}
+  if(d.p=='load')$('file').click();
+  if(d.p=='copy'){const t=['日期\t領域\t還想玩嗎\t卡住時\t題目\t誰先說要玩\t說得如何',...(await all('rec')).sort((a,b)=>a.id-b.id).map(r=>[new Date(r.id).toLocaleString('zh-TW'),topic(r.topic).n,WANT[r.want][0],TRY[r.tries][0],r.q||'沒有說',WHO[r.who]||'',EXP[r.ex]||''].join('\t'))].join('\n');
+    try{await navigator.clipboard.writeText(t);$('pm').textContent='已複製，可以貼到試算表。'}catch(x){$('txt').hidden=false;$('txt').value=t;$('txt').select();$('pm').textContent='請手動複製下面的文字。'}}
+  if(d.p=='save'){const au=[];for(const a of await all('aud'))au.push({id:a.id,mime:a.mime,data:await b64(a.buf)});
+    const u=URL.createObjectURL(new Blob([JSON.stringify({app:'interest-log',v:1,rec:await all('rec'),aud:au})],{type:'application/json'})),a=document.createElement('a'),n=new Date;
+    a.href=u;a.download=`興趣觀察備份-${n.getFullYear()}-${n.getMonth()+1}-${n.getDate()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);$('pm').textContent='備份檔已下載。裡面有孩子的錄音，請放在私人的地方，不要上傳到 GitHub。'}};
+/* 讀回備份：只收格式正確的資料，同一筆不覆蓋現有紀錄 */
+$('par').onchange=async e=>{if(e.target.id!='file'||!e.target.files[0])return;let m;
+  try{const j=JSON.parse(await e.target.files[0].text());if(j.app!='interest-log')throw 0;const have=new Set((await all('rec')).map(r=>r.id)),au=new Map((j.aud||[]).map(a=>[a.id,a]));let n=0;
+    for(const r of j.rec){const w=num(r.want,3),t=num(r.tries,3);if(!Number.isSafeInteger(r.id)||r.id<=0||have.has(r.id)||w===null||t===null||!TOPIC.some(x=>x.k==r.topic))continue;const a=au.get(r.id);
+      await put({id:r.id,topic:r.topic,want:w,tries:t,tell:['rec','said','skip'].includes(r.tell)?r.tell:'said',q:String(r.q||'').slice(0,200),who:num(r.who,1),ex:num(r.ex,2)},a&&/^audio\/[\w.+-]+(;[\w=., -]*)?$/.test(a.mime)?{id:r.id,mime:a.mime,buf:Uint8Array.from(atob(a.data),c=>c.charCodeAt(0)).buffer}:null);n++}
+    m=`讀回 ${n} 筆紀錄。`}catch(x){m='這個檔案讀不出來，請選之前下載的備份檔。'}
+  await parent();$('pm').textContent=m;$('pm').scrollIntoView({block:'center'})};
+
+/* ───── 切換畫面：#parent 爸媽頁；#gear 這類代號會直接跳過第一題 ───── */
+const route=()=>{const h=location.hash.slice(1),p=h=='parent';$('kid').hidden=p;$('par').hidden=!p;dropRec();
+  if(p){parent().then(()=>scrollTo(0,0));return}
+  $('par').innerHTML='';const t=TOPIC.find(t=>t.k==h);if(t&&st.step==0){st.topic=t.k;st.step=1}draw()};
+st=fresh();try{const d=JSON.parse(sessionStorage.getItem('log-draft'));if(d&&d.step>0&&d.step<4&&Date.now()-d.at<36e5&&TOPIC.some(t=>t.k==d.topic))st=d}catch(e){}
+addEventListener('hashchange',()=>{if(st.step==4)st=fresh();route()});route();
+}
+</script>
+</body>
+</html>
